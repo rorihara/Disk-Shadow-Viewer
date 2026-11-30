@@ -1,6 +1,6 @@
 # Disk Shadow Viewer
 
-**Shadows cast by a misaligned inner disk.** Change the inclination of an inner disk and watch its shadows move across the scattering surface of an outer disk. The viewer starts with an HD 100453 example and includes an eccentric outer disk extension.
+**Shadows cast by a misaligned inner disk.** 
 
 ## Quick start
 
