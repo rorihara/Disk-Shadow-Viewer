@@ -44,6 +44,6 @@ The default **Target duration** is **1 second**. Large sweeps can take longer to
 
 ## Author and reference
 
-Created by **Ryuta Orihara**.
+Created by **Ryuta Orihara** (email: roriharaiba@gmail.com).
 
 Orihara, R. & Momose, M. (2025). [Shadow-Based Framework for Estimating Transition Disk Geometries](https://arxiv.org/abs/2505.06044).
