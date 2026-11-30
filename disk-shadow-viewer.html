@@ -1,0 +1,629 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disk Shadow Viewer — Shadows cast by a misaligned inner disk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191e;color:#ebf1ef;font:15px system-ui,sans-serif}header,main{max-width:1500px;margin:auto}header{padding:24px 4%;border-bottom:1px solid #35434a;display:flex;align-items:baseline;gap:18px}h1{font-size:25px;margin:0}small,p,summary{color:#adbdc1}main{padding:22px 4%;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px}.panel,aside{border:1px solid #35434a;border-radius:14px;overflow:hidden;background:#172229}.bar,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:13px 16px}.bar b{margin-right:auto}button,select,input[type=number]{color:inherit;background:#233138;border:1px solid #43545b;border-radius:6px;padding:5px 8px}button,summary,select{cursor:pointer}button:hover{background:#354952}canvas{width:100%;height:clamp(350px,60vh,720px);display:block;touch-action:none;cursor:grab;background:#0c141a}.stage{position:relative}.info,.scale{position:absolute;pointer-events:none;color:#c2d1d4;font:12px monospace}.info{left:18px;top:16px}.scale{bottom:16px;left:18px;border-bottom:2px solid;text-align:center}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}.note{line-height:1.8;padding:0 8px}aside{padding:16px}h2{font-size:16px;margin:0}h3{font-size:14px;color:#a3d7cc;border-top:1px solid #35434a;padding-top:15px}.control{display:grid;grid-template-columns:1fr 72px;gap:3px 8px;margin:9px 0}.control input[type=range]{grid-column:1/-1;width:100%;accent-color:#86cec0}.control label{align-self:center}.control input[type=number]{width:100%;font:13px monospace}footer{font-size:13px}#err{color:#ffbb92}details{margin:14px 0}.layout{min-width:0}@media(max-width:800px){main{grid-template-columns:1fr}header{flex-wrap:wrap}canvas{height:48vh}}
+body.light{background:#fff;color:#303030;accent-color:#737373}body.light header,body.light aside,body.light .panel,body.light h3{border-color:#cccccc}body.light aside,body.light .panel{background:#eeeeee}body.light canvas{background:white}body.light small,body.light p,body.light summary,body.light .info,body.light .scale{color:#505050}body.light h3{color:#484848}body.light button,body.light select,body.light input[type=number]{background:#fafafa;border-color:#b5b5b5}body.light #err{color:#a53921}.settings{padding:0 16px}.settings label{display:inline-flex;align-items:center;gap:6px;margin:8px 12px 4px 0}body.light .control input[type=range]{accent-color:#737373}body.light button:hover{background:#e2e2e2}#compass{display:block;overflow:visible}#compass text{font:bold 13px system-ui;fill:currentColor;paint-order:stroke;stroke:#10191e;stroke-width:3px}body.light #compass text{stroke:white}#profile{background:#fff;color:#303030}.control math{font-family:math,"STIX Two Math",serif;font-size:1.08em}.equations{margin:.6em 0 1em;font-size:13px;line-height:1.5}.equations math[display=block]{margin:.75em 0;font-size:1.12em}.surface-line{overflow-x:auto}.equations .surface-line math{width:max-content;margin:.6em auto;white-space:nowrap;font-size:1.05em}#settings-heading{font-size:12px;font-weight:400;line-height:1.4;color:#626262}.settings-row{display:flex;flex-wrap:wrap;align-items:center}.plot-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;color:#484848;font-size:13px;border-top:1px solid #ccc}.credits{display:block;max-width:1500px;margin:auto;padding:14px 4% 24px;border-top:1px solid #ccc;color:#505050;line-height:1.6}.credits a{color:inherit}.movie input{width:5.5em}.movie .settings-row{gap:5px}.movie summary{cursor:pointer}.loop-level{font-size:12px;color:#505050;margin-right:6px}</style><body class="light"><header><div><h1>Disk Shadow Viewer</h1><small>Shadows cast by a misaligned inner disk</small></div></header><main><section class="layout"><div class="panel"><div class="bar"><b>Scattering surface and shadows</b><button id="sky">Reset to sky view</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">＋</button><select id="side" aria-label="Visible region"><option value="both">Near and far</option><option value="near">Near side of horizon</option><option value="far">Far side of horizon</option></select></div><section class="settings" aria-labelledby="settings-heading"><h2 id="settings-heading">Display settings</h2><div class="settings-row"><label><input type="checkbox" id="gridOn" checked>Show grid</label><label>Radial divisions<input id="rings" type="number" min="1" max="100" step="1" value="3" style="width:5em"></label><label>Azimuth spacing (°)<input id="angleStep" type="number" min="1" max="360" step="1" value="30" style="width:5em"></label></div><div class="settings-row"><label><input type="checkbox" id="edge" checked>Shadow boundary (red)</label><label><input type="checkbox" id="horizon" checked>Horizon (blue)</label></div><div class="settings-row"><label><input type="checkbox" id="outerBasis">Outer disk basis</label><label><input type="checkbox" id="innerBasis">Inner disk basis</label></div><div class="settings-row"><label for="litOuter">Outer disk brightness<input type="range" id="litOuter" min="0" max="100" value="4" style="width:72px"><output id="litOuterValue" for="litOuter">4%</output></label><label for="litInner">Inner disk brightness<input type="range" id="litInner" min="0" max="100" value="66" style="width:72px"><output id="litInnerValue" for="litInner">66%</output></label></div></section><details class="settings movie"><summary>Parameter movie</summary><p>Nested loops: the last row changes fastest. Enter a positive increment. Both endpoints are included.</p><div id="ranges"></div><div class="settings-row"><button id="addRange">Add range</button><label>Target duration (s)<input type="number" required min="1" max="60" step="0.1" value="1" id="movieDuration"></label></div><div class="settings-row"><button id="moviePreview">Preview</button><button id="movieSave">Save movie</button><button id="movieStop" disabled>Cancel</button><span role="status" id="movieStatus"></span></div></details><div class="plot-tools"><span>Drag to rotate · Scroll to zoom</span><span><select id="pdfScope" aria-label="PDF contents"><option value="all">Full report</option><option value="plot">3D plot only</option></select> <button id="savePdf">Save PDF</button></span></div><div class="stage"><canvas id="view" aria-label="3D view of shadows on the outer disk"></canvas><svg id="basisOverlay" aria-label="Projected disk basis vectors" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg><div class="info"><span id="orientation"></span><svg id="compass" viewBox="0 0 104 104" width="104" height="104" role="img" aria-label="Projected celestial north and east"></svg></div><span class="scale" id="scale"></span></div><footer><span><i class="key" id="litKey" style="background:linear-gradient(90deg,#fafafa,#bababa,#0a0a0a)"></i>Illuminated surface</span><span><i class="key" id="shadeKey" style="background:#050505"></i>Shadow</span><span><i class="key" id="innerLitKey" style="background:linear-gradient(90deg,#fafafa,#a8a8a8)"></i>Inner disk (schematic)</span><span><i class="key" style="height:3px;vertical-align:middle;background:#ff211f"></i>Shadow boundary</span><span id="horizonKey"><i class="key" style="height:3px;vertical-align:middle;background:#277bea"></i>Horizon (line-of-sight tangency)</span><span>✦ Star</span></footer></div><p id="err" role="alert"></p><section class="panel"><div class="bar"><b>Outer disk height profile</b></div><svg id="profile" viewBox="0 0 650 224" role="img" aria-label="Upper scattering surface height versus semimajor axis" style="width:100%;display:block;font:13px system-ui"></svg></section></section><aside><div class="bar" style="padding:0"><h2>Disk parameters</h2><button id="reset">Reset to defaults</button></div><div id="controls"></div></aside></main><footer class="credits" aria-label="Creator and reference"><div>Created by Ryuta Orihara</div><div>Reference · Orihara &amp; Momose (2025), <a href="https://arxiv.org/abs/2505.06044" target="_blank" rel="noopener noreferrer"><cite>Shadow-Based Framework for Estimating Transition Disk Geometries</cite></a>.</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rad=Math.PI/180;
+const groups={'Eccentric orbit':[['e','Eccentricity e',0,.85,.01,0],['w','Periapsis angle ϖ (°)',-180,180,1,0]],'Inner disk':[['ii','Inclination iᵢ (°)',-90,90,.1,50.5],['pi','Position angle PAᵢ (°)',0,360,1,88],['hr','Aspect ratio hr',0,.6,.005,0.17],['Ri','Outer radius Ri (au)',.01,800,.01,4.45]],'Outer disk':[['io','Inclination iₒ (°)',-90,90,1,34],['po','Position angle PAₒ (°)',0,360,1,324],['Re','Inner semimajor axis Re (au)',1,500,.1,16.8],['Ro','Outer semimajor axis Rout (au)',2,800,1,25],['Rc','Reference semimajor axis Rc (au)',2,800,1,25],['Hc','Reference height Hc (au)',1,300,.1,6.6],['a','Shape exponent α',2,30,.1,4],['b','Shape exponent β',1,2,.1,1]]};
+const sub=(base,index,roman=false)=>'<msub><mi'+(roman?' mathvariant="normal"':'')+'>'+base+'</mi><mi mathvariant="normal">'+index+'</mi></msub>';
+const symbols={
+ Ri:['Ri',sub('R','i,out')],e:['e','<mi>e</mi>'],w:['ϖ',sub('ϖ','o')],
+ ii:['iᵢ',sub('i','i')],pi:['PAᵢ',sub('PA','i',true)],hr:['hr','<msub><mi>h</mi><mi mathvariant="italic">r</mi></msub>'],
+ io:['iₒ',sub('i','o')],po:['PAₒ',sub('PA','o',true)],
+ Re:['Re',sub('R','e')],Ro:['Rout',sub('R','out')],Rc:['Rc',sub('R','c')],Hc:['Hc',sub('H','c')],
+ a:['α','<mi>α</mi>'],b:['β','<mi>β</mi>']
+};
+
+const notation=key=>symbols[key][1];
+function surfaceEquation(disk,radius,height){
+ const vector=(name,unit=false)=>{
+   const symbol='<mi mathvariant="normal" style="font-weight:700;font-style:normal">'+name+'</mi>';
+   return '<msub>'+(unit?'<mover accent="true">'+symbol+'<mo>^</mo></mover>':symbol)+'<mi mathvariant="normal">'+disk+'</mi></msub>';
+ };
+ return `<div class="surface-line"><math display="block"><mrow>${vector('S')}<mo>=</mo>${radius}<mo>(</mo><mi>cos</mi>${sub('φ',disk)}${vector('l',true)}<mo>+</mo><mi>sin</mi>${sub('φ',disk)}${vector('m',true)}<mo>)</mo>${height}${vector('n',true)}</mrow></math></div>`;
+}
+const componentEquations={
+ 'Eccentric orbit':`<math display="block"><mi>r</mi><mo>=</mo><mfrac><mrow><mi>A</mi><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>e</mi><mi>cos</mi><mo>(</mo>${sub('φ','o')}<mo>−</mo>${notation('w')}<mo>)</mo></mrow></mfrac></math>`,
+ 'Inner disk':`${surfaceEquation('i',sub('R','i'),'<mo>±</mo>'+notation('hr')+sub('R','i'))}
+ `,
+ 'Outer disk':`${surfaceEquation('o','<mi>r</mi>','<mo>+</mo><mi>H</mi>')}<math display="block"><mi>H</mi><mo>=</mo><mo>±</mo>${notation('Hc')}<msup><mrow><mo>[</mo><mfrac><mrow><msup><mi>A</mi><mi>α</mi></msup><mo>−</mo><msup>${notation('Re')}<mi>α</mi></msup></mrow><mrow><msup>${notation('Rc')}<mi>α</mi></msup><mo>−</mo><msup>${notation('Re')}<mi>α</mi></msup></mrow></mfrac><mo>]</mo></mrow><mrow><mi>β</mi><mo>/</mo><mi>α</mi></mrow></msup></math>`
+};
+const p={},params=[],fields={};
+function syncRadiusLimits(){
+ const innerMax=p.Ro;
+ p.Ri=Math.min(p.Ri,innerMax);
+ for(const el of fields.Ri){el.max=innerMax;el.value=p.Ri}
+ const outerMin=Math.max(2,Math.floor(p.Re)+1);
+ const rimMax=Math.min(500,Math.min(p.Rc,p.Ro)-.1);
+ for(const el of fields.Re)el.max=rimMax.toFixed(1);
+ for(const key of ['Rc','Ro'])for(const el of fields[key])el.min=outerMin;
+}
+for(const [title,rows] of Object.entries(groups)){
+ const h=document.createElement('h3');h.textContent=title;$('controls').append(h);
+ const notes=document.createElement('div');notes.className='equations';
+ notes.innerHTML=componentEquations[title];$('controls').append(notes);
+ for(const [key,label,min,max,step,initial] of rows){
+ const [token,formula]=symbols[key];
+ const symbolAt=label.lastIndexOf(' '+token)+1;
+ const formatted=label.slice(0,symbolAt)+'<math>'+formula+'</math>'+label.slice(symbolAt+token.length);
+ const row=document.createElement('div');row.className='control';row.innerHTML='<label for="'+key+'">'+formatted+'</label><input type="number" id="'+key+'"><input type="range" aria-label="'+label+'">';
+ const [n,s]=row.querySelectorAll('input');for(const el of [n,s])Object.assign(el,{min,max,step,value:initial});
+ const isPA=key==='pi'||key==='po';
+ if(isPA){n.removeAttribute('min');n.removeAttribute('max')}
+ function inputAngle(value){return isPA?((Math.round(value)%360)+360)%360:value}
+ fields[key]=[n,s];
+ p[key]=initial;params.push(()=>{p[key]=initial});
+ function update(value){
+   p[key]=value;s.value=value;
+   if(['Re','Rc','Ro'].includes(key))syncRadiusLimits();
+   schedule();
+ }
+ s.oninput=()=>{n.value=s.value;update(+s.value)};
+ n.oninput=()=>{if(n.value!==''&&n.validity.valid)update(inputAngle(n.valueAsNumber))};
+ function commit(){
+   // The paired range snaps to its current bounds and step.
+   s.value=Number.isFinite(n.valueAsNumber)?inputAngle(n.valueAsNumber):p[key];
+   n.value=s.value;update(+s.value);
+ }
+ n.onchange=commit;n.onblur=commit;
+ $('controls').append(row)
+ }}
+syncRadiusLimits();
+const canvas=$('view'),gl=canvas.getContext('webgl',{antialias:true});
+let yaw=0,pitch=0,zoom=1,frame=0;
+function drawProfile(){
+ const plot=$('profile');
+ if(!Object.values(p).every(Number.isFinite)||p.Re>=p.Rc||p.Re>=p.Ro){
+   plot.innerHTML='<text x="325" y="110" text-anchor="middle" fill="currentColor">Check the disk parameters.</text>';return;
+ }
+ const heightAt=A=>p.Hc*Math.pow(Math.expm1(p.a*Math.log(A/p.Re))/Math.expm1(p.a*Math.log(p.Rc/p.Re)),p.b/p.a);
+ const outerHeight=heightAt(p.Ro);
+ const left=85,right=600,zero=178,amplitude=146;
+ const axisMin=Math.max(0,p.Re-.08*(p.Ro-p.Re));
+ const x=A=>left+(right-left)*(A-axisMin)/(p.Ro-axisMin);
+ const heightMax=outerHeight;
+ const y=H=>zero-amplitude*H/heightMax;
+ const fmt=v=>Number(v.toPrecision(12)).toString();
+ const label=(x,y,value,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="currentColor">'+value+'</text>';
+ function ticks(min,max,target){
+   const raw=(max-min)/target,power=10**Math.floor(Math.log10(raw));
+   const step=[1,2,5,10].reduce((best,n)=>Math.abs(Math.log(n*power/raw))<Math.abs(Math.log(best*power/raw))?n:best,1)*power;
+   const values=[];
+   for(let i=Math.ceil(min/step-1e-10);i<=Math.floor(max/step+1e-10);i++)values.push(i*step);
+   return values;
+ }
+ let svg='<path d="M'+left+' 25V178H'+right+'" stroke="currentColor" opacity=".6" fill="none"/>';
+ for(const h of ticks(0,heightMax,4)){
+   svg+='<path d="M'+(left-4)+' '+y(h)+'h4" stroke="currentColor"/>'+label(left-9,y(h)+4,fmt(h),'end');
+ }
+ const rimX=x(p.Re);
+ svg+='<path d="M'+rimX+' '+zero+'v6" stroke="currentColor"/><text x="'+rimX+'" y="196" text-anchor="middle" fill="currentColor"><tspan font-style="italic">R</tspan><tspan dy="3" font-size="10">e</tspan><tspan dy="-3"> = '+fmt(p.Re)+'</tspan></text>';
+ for(const A of ticks(axisMin,p.Ro,5)){
+   if(Math.abs(x(A)-rimX)<(fmt(p.Re).length+fmt(A).length)*4+18)continue;
+   svg+='<path d="M'+x(A)+' '+zero+'v4" stroke="currentColor"/>'+label(x(A),195,fmt(A));
+ }
+ const guide='fill="none" stroke="#d6d6d6" stroke-width="0.85"';
+ svg+=label(right,16,'Gray lines: H/A','end');
+ const positions=[];
+ for(let step=1;step<=10;step++){
+   const ratio=step/10;
+   const end=Math.min(p.Ro,heightMax/ratio);
+   if(end<=axisMin)break;
+   svg+='<path '+guide+' d="M'+left+' '+y(ratio*axisMin)+' L'+x(end)+' '+y(ratio*end)+'"/>';
+   const tx=x(end)-4,ty=y(ratio*end)-3;
+   if(tx-left>25 && positions.every(([px,py])=>Math.abs(px-tx)>26||Math.abs(py-ty)>12)){
+     svg+='<text x="'+tx+'" y="'+ty+'" text-anchor="end" fill="#a6a6a6" stroke="white" stroke-width="2" paint-order="stroke">'+ratio.toFixed(1)+'</text>';
+     positions.push([tx,ty]);
+   }
+ }
+ let path='';
+   for(let i=0;i<=256;i++){
+     const A=p.Re+(p.Ro-p.Re)*(i/256)**3;
+     path+=(i?'L':'M')+x(A).toFixed(3)+' '+y(heightAt(A)).toFixed(3)+' ';
+   }
+   svg+='<path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2"/>';
+ plot.innerHTML=svg+label((left+right)/2,218,'Semimajor axis A (au)')+label(left,16,'Height H (au)','start');
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;drawProfile();draw()})}
+const vertex=`attribute vec2 grid;uniform vec4 orbit,shape;uniform vec3 L,M,N;uniform vec4 camera;uniform vec2 size;uniform float face,kind,outerHeight,innerRadius;varying vec3 pos;varying vec2 uv;
+void main(){float t=grid.x,f=grid.y;float innerPower=pow(shape.x/shape.y,orbit.z);
+float term=shape.y*pow(t,1./max(orbit.w,.0001));
+float scaleA=max(shape.x,term);
+float A=scaleA*pow(pow(shape.x/scaleA,orbit.z)+(1.-innerPower)*pow(term/scaleA,orbit.z),1./orbit.z);
+float r=A*(1.-orbit.x*orbit.x)/(1.+orbit.x*cos(f-orbit.y));
+float h=outerHeight*pow(t,max(1.,orbit.w/orbit.z));
+if(kind>0.5){r=innerRadius*mix(.025/.265,1.,t);h=r*orbit.w;}
+pos=r*(cos(f)*L+sin(f)*M)+face*h*N;if(kind>1.5){pos=.016*shape.y*t*(cos(f)*vec3(1,0,0)+sin(f)*vec3(0,1,0));}uv=vec2(kind<.5 ? clamp((A-shape.x)/(shape.y-shape.x),0.,1.) : t,f);
+float x=-pos.y,y=pos.x,z=pos.z;float xx=camera.x*x+camera.y*z,zz=-camera.y*x+camera.x*z;
+gl_Position=vec4(xx*size.x,(camera.z*y-camera.w*zz)*size.y,-(camera.w*y+camera.z*zz)*min(size.x,size.y)*.05,1);}`;
+const derivatives=gl && gl.getExtension("OES_standard_derivatives");
+const fragment=(derivatives ? "#extension GL_OES_standard_derivatives : enable\n" : "")+`precision highp float;varying vec3 pos;varying vec2 uv;uniform vec2 gridDensity;uniform vec4 tones;uniform float showEdge,showHorizon,lineScale,opacity,region;uniform vec4 shape,orbit;uniform vec3 M,N;uniform vec3 inner;uniform float limit,kind,face;void main(){
+ bool outerDisk=kind<.5;
+ float radialFraction=uv.x;
+ float tone=outerDisk
+   ? mix(tones.x,tones.y,(.24*sqrt(radialFraction)+.70*pow(radialFraction,3.5))/.94)
+   : mix(.98,tones.w,radialFraction);
+ if(outerDisk && abs(dot(normalize(pos),inner))<=limit)
+   tone=tones.z;
+ vec3 color=kind>1.5 ? vec3(1.,.93,.72) : vec3(tone);
+ if(kind<1.5){
+ vec2 coord=vec2(radialFraction*gridDensity.x,uv.y*gridDensity.y/6.283185307);
+ vec2 dist=abs(fract(coord+.5)-.5);
+ // For intervals that do not divide a turn, the last sector ends at zero degrees.
+ dist.y=min(abs(coord.y-clamp(floor(coord.y+.5),0.,floor(gridDensity.y))),gridDensity.y-coord.y);
+ vec2 width=${derivatives?"max(fwidth(coord),vec2(.00001))*lineScale":"vec2(.025,.035)"};
+ if(outerDisk)dist.x=max(dist.x,1.-coord.x);
+ if(coord.x>gridDensity.x-.5)width.x*=1.55;
+ vec2 line=1.-smoothstep(width*.15,width*1.1,dist);
+ color=mix(color,vec3(.09),.53*step(.5,gridDensity.x)*max(line.x,line.y));
+ }
+ if(outerDisk){
+ if(region!=0.){
+   float A=mix(shape.x,shape.y,radialFraction);
+   float innerPower=pow(shape.x/shape.z,orbit.z);
+   float edgeFactor=max(1.-pow(shape.x/A,orbit.z),1.e-20);
+   float logSlope=log(shape.w*orbit.w/shape.z)+(orbit.w-1.)*log(A/shape.z)
+     +(orbit.w/orbit.z-1.)*log(edgeFactor)-(orbit.w/orbit.z)*log(1.-innerPower);
+   // Observer component of the outward normal, scaled by a positive factor.
+   float facing=face*(1.-orbit.x*orbit.x)*N.z*exp(min(-logSlope,0.))
+     -M.z*(sin(uv.y)+orbit.x*sin(orbit.y))*exp(min(logSlope,0.));
+   bool farSide=facing<0.;
+   if((region<0.)!=farSide)discard;
+ }
+ float signedAngle=dot(normalize(pos),inner);
+ float edge=abs(abs(signedAngle)-limit);
+ float pixel=${derivatives?"max(fwidth(signedAngle),.00001)*lineScale":" .004"};
+ color=mix(color,vec3(1.,.13,.12),showEdge*(1.-smoothstep(.65*pixel,1.6*pixel,edge)));
+}
+gl_FragColor=vec4(color,opacity);}`;
+let program,count,surfaceBuffer;
+function init(){program=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}gl.bindAttribLocation(program,0,"grid");gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const grid=[],idx=[],nr=112,np=512;for(let i=0;i<=nr;i++)for(let j=0;j<=np;j++){grid.push(i/nr,j/np*2*Math.PI);if(i<nr&&j<np){const k=i*(np+1)+j;idx.push(k,k+1,k+np+1,k+1,k+np+2,k+np+1)}}
+ for(const [target,data] of [[gl.ARRAY_BUFFER,new Float32Array(grid)],[gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx)]]){const buffer=gl.createBuffer();if(target===gl.ARRAY_BUFFER)surfaceBuffer=buffer;gl.bindBuffer(target,buffer);gl.bufferData(target,data,gl.STATIC_DRAW)}
+ const a=gl.getAttribLocation(program,'grid');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);count=idx.length;gl.enable(gl.DEPTH_TEST)}
+function basis(i,p){const c=Math.cos(p*rad),s=Math.sin(p*rad),v=Math.cos(i*rad),u=Math.sin(i*rad);return [[c,s,0],[-s*v,c*v,-u],[-s*u,c*u,v]]}
+function drawBasisOverlay(w,h,zoomFactor){
+ const svg=$('basisOverlay'),cx=w/2,cy=h/2;
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ let shapes='',labels='';
+ const placed=[];
+ for(const [id,index,inc,pa,color,fraction] of [
+   ['outerBasis','o',p.io,p.po,'#166958',.31],
+   ['innerBasis','i',p.ii,p.pi,'#7c4293',.19]]){
+   if(!$(id).checked)continue;
+   const length=Math.min(w,h)*Math.min(zoomFactor,1.4)*fraction;
+   basis(inc,pa).forEach(([north,east,los],k)=>{
+     const x=-east*Math.cos(yaw)+los*Math.sin(yaw);
+     const z=east*Math.sin(yaw)+los*Math.cos(yaw);
+     const y=-north*Math.cos(pitch)+z*Math.sin(pitch);
+     const depth=north*Math.sin(pitch)+z*Math.cos(pitch);
+     const projected=Math.hypot(x,y),tx=cx+length*x,ty=cy+length*y;
+     if(length*projected>6){
+       const dx=x/projected,dy=y/projected,head=Math.min(9,length*projected*.5);
+       const bx=tx-head*dx,by=ty-head*dy;
+       shapes+='<path d="M'+cx+' '+cy+'L'+tx+' '+ty+'" stroke="'+color+'" stroke-width="2"/><path fill="'+color+'" d="M'+tx+' '+ty+'L'+(bx-head*.4*dy)+' '+(by+head*.4*dx)+'L'+(bx+head*.4*dy)+' '+(by-head*.4*dx)+'Z"/>';
+     }else{
+       shapes+='<text x="'+tx+'" y="'+ty+'" fill="'+color+'" text-anchor="middle" dominant-baseline="central">'+(depth>0?'⊙':'⊗')+'</text>';
+     }
+     let lx=tx+(projected>.05?12*x/projected:12),ly=ty+(projected>.05?12*y/projected:0);
+     while(placed.some(([px,py])=>Math.abs(px-lx)<19&&Math.abs(py-ly)<16))ly+=17;
+     placed.push([lx,ly]);
+     labels+='<text x="'+lx+'" y="'+ly+'" fill="'+color+'" stroke="white" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="central" font-family="serif" font-style="normal" font-weight="700" font-size="17">'+['l','m','n'][k]+'<tspan dy="4" font-size="11" font-weight="400">'+index+'</tspan></text>';
+   });
+ }
+ svg.innerHTML=shapes+labels;
+}
+function drawCompass(){
+ const svg=$('compass'),origin=52,length=34;
+ // World axes: +X north, +Y east, +Z toward the observer.
+ // The camera uses (-Y,X,Z); SVG screen y increases downward.
+ const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+ const axes=[['N',0,-cp,sp],['E',-cy,sp*sy,cp*sy]];
+ let markup='';
+ const labels=[];
+ for(const [name,x,y,depth] of axes){
+   const projected=Math.hypot(x,y),tx=origin+length*x,ty=origin+length*y;
+   if(projected<.08){
+     markup+='<circle cx="52" cy="52" r="4" fill="none" stroke="currentColor"/>';
+     markup+=depth>0?'<circle cx="52" cy="52" r="1.3" fill="currentColor"/>':'<path d="M50 50l4 4m0-4l-4 4" stroke="currentColor"/>';
+     labels.push([name,origin+10,origin+11]);
+   }else{
+     const dx=x/projected,dy=y/projected,head=Math.min(6,length*projected*.55);
+     const bx=tx-head*dx,by=ty-head*dy,wing=head*.53;
+     markup+='<path stroke="currentColor" stroke-width="1.6" d="M52 52L'+tx+' '+ty+'"/>';
+     markup+='<path fill="currentColor" d="M'+tx+' '+ty+'L'+(bx-wing*dy)+' '+(by+wing*dx)+'L'+(bx+wing*dy)+' '+(by-wing*dx)+'Z"/>';
+     labels.push([name,tx+10*dx,ty+10*dy]);
+   }
+ }
+ if(Math.hypot(labels[0][1]-labels[1][1],labels[0][2]-labels[1][2])<16){
+   labels[0][1]-=8;labels[1][1]+=8;
+ }
+ for(const [name,x,y] of labels)markup+='<text text-anchor="middle" dominant-baseline="central" x="'+x+'" y="'+y+'">'+name+'</text>';
+ svg.innerHTML=markup;
+}
+function draw(d=Math.min(3,Math.max(2,devicePixelRatio))){if(!gl||!program)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==Math.round(w*d))canvas.width=Math.round(w*d);if(canvas.height!==Math.round(h*d))canvas.height=Math.round(h*d);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ $('orientation').textContent=yaw===0&&pitch===0?'Sky view':'Free view';drawCompass();const valid=Object.values(p).every(Number.isFinite)&&p.Re<p.Ro&&p.Re<p.Rc;$('err').textContent=valid?'':'Enter values within the allowed ranges. Re must be smaller than both Rc and Rout.';$('scale').hidden=!valid;if(!valid){$('basisOverlay').replaceChildren();return;}drawBasisOverlay(w,h,zoom);
+ const hout=p.Hc*Math.pow((p.Ro**p.a-p.Re**p.a)/(p.Rc**p.a-p.Re**p.a),p.b/p.a);
+ const extent=Math.hypot(p.Ro*(1+p.e),hout),unit=Math.min(w,h)*.45*zoom/extent;
+ const bar=10**Math.floor(Math.log10(100/unit));const len=[5,2,1].find(k=>k*bar*unit<=100)*bar;$('scale').textContent=len+' au';$('scale').style.width=len*unit+'px';
+ function u(name,...values){gl['uniform'+values.length+'f'](gl.getUniformLocation(program,name),...values)}
+ u('tones',.98,+$('litOuter').value/100,.02,+$('litInner').value/100);u('innerRadius',p.Ri);u('outerHeight',hout);u('lineScale',d);u('gridDensity',($('gridOn').checked?grid.rings:0),360/grid.angleStep);u('showHorizon',$('horizon').checked?1:0);u('showEdge',$('edge').checked?1:0);u('size',2*unit/w,2*unit/h);u('camera',Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));u('shape',p.Re,p.Ro,p.Rc,p.Hc);
+ const inner=basis(p.ii,p.pi);u('inner',...inner[2]);u('limit',p.hr/Math.hypot(1,p.hr));
+ const mode=$('side').value,farOpacity=.45;
+ function surface(kind,face,opacity=1,region=0){
+   const b=kind?inner:basis(p.io,p.po);
+   ['L','M','N'].forEach((n,i)=>u(n,...b[i]));
+   u('kind',kind);u('face',face);u('opacity',opacity);u('region',region);
+   u('orbit',p.e,p.w*rad,p.a,kind?p.hr:p.b);
+   gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+ }
+ const region=mode==='far'?-1:1;
+ surface(0,1,1,region);surface(0,-1,1,region);
+ surface(1,1);surface(1,-1);surface(2,1);
+ if(mode==='both'){
+   gl.colorMask(false,false,false,false);
+   surface(0,1,1,-1);surface(0,-1,1,-1);
+   gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);gl.depthMask(false);
+   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+   surface(0,1,farOpacity,-1);surface(0,-1,farOpacity,-1);
+   gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LESS);
+ }
+ drawDiskLines(hout,unit,w,h)}
+let ribbonProgram,ribbonBuffer;
+function drawDiskLines(hout,unit,w,h){
+ const rim=$('gridOn').checked,horizon=$('horizon').checked&&p.io!==0;
+ if(!rim&&!horizon)return;
+ const [L,M,N]=basis(p.io,p.po);
+ const vertices=[],omega=p.w*rad, eccentricFactor=1-p.e*p.e;
+ const powerSpan=p.Rc**p.a-p.Re**p.a;
+ function sample(height,branch){
+   const q=Math.abs(height)/p.Hc;
+   const A=(p.Re**p.a+powerSpan*q**(p.a/p.b))**(1/p.a);
+   const derivative=Math.sign(height)*powerSpan*A**(1-p.a)*q**(p.a/p.b-1)/(p.b*p.Hc);
+   const sine=eccentricFactor*derivative*N[2]/M[2]-p.e*Math.sin(omega);
+   if(!Number.isFinite(sine)||Math.abs(sine)>1)return null;
+   const phi=branch?Math.PI-Math.asin(sine):Math.asin(sine);
+   return project(A,height,phi);
+ }
+ function project(A,height,phi){
+   const r=A*eccentricFactor/(1+p.e*Math.cos(phi-omega));
+   const v=N.map((n,i)=>height*n+r*(Math.cos(phi)*L[i]+Math.sin(phi)*M[i]));
+   const x=-v[1],y=v[0],z=v[2],zz=-Math.sin(yaw)*x+Math.cos(yaw)*z;
+   return [unit*(Math.cos(yaw)*x+Math.sin(yaw)*z),unit*(Math.cos(pitch)*y-Math.sin(pitch)*zz),
+     -(Math.sin(pitch)*y+Math.cos(pitch)*zz)*Math.min(2*unit/w,2*unit/h)*.05-.00005];
+ }
+ let halfWidth=.5;
+ function segment(a,b){
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+   if(len<1e-8)return;
+   const ox=-halfWidth*dy/len,oy=halfWidth*dx/len;
+   for(const [v,sign] of [[a,1],[a,-1],[b,1],[b,1],[a,-1],[b,-1]])
+     vertices.push((v[0]+sign*ox)*2/w,(v[1]+sign*oy)*2/h,v[2]);
+ }
+ if(rim){
+   const mode=$('side').value;
+   const ratio=(p.Re/p.Rc)**p.a;
+   const logSlope=Math.log(p.Hc*p.b/(p.Rc*(1-ratio)))+
+     (p.a-1)*Math.log(p.Re/p.Rc)+(p.b/p.a-1)*Math.log(1e-20);
+   const normalTerm=eccentricFactor*N[2]*Math.exp(Math.min(-logSlope,0));
+   let prev=project(p.Re,0,0);
+   for(let i=1;i<=512;i++){
+     const next=project(p.Re,0,2*Math.PI*i/512);
+     const phi=(i-.5)*2*Math.PI/512;
+     const slopeTerm=M[2]*(Math.sin(phi)+p.e*Math.sin(omega))*Math.exp(Math.min(logSlope,0));
+     const visible=mode==='both'||[1,-1].some(face=>((face*normalTerm-slopeTerm)<0)===(mode==='far'));
+     if(visible)segment(prev,next);
+     prev=next;
+   }
+ }
+ const rimCount=vertices.length/3;
+ halfWidth=1.75;
+ if(horizon)for(const side of [1,-1]){
+   for(const branch of [0,1]){
+     let prev=null,prevH=0;
+     for(let i=0;i<=512;i++){
+       const height=side*hout*Math.max(1e-12,(i/512)**2),cur=sample(height,branch);
+       if(prev&&cur)segment(prev,cur);
+       else if(i && Boolean(prev)!==Boolean(cur)){
+         let inside=cur?height:prevH,outside=cur?prevH:height,tip=cur||prev;
+         for(let j=0;j<24;j++){const mid=(inside+outside)/2,pt=sample(mid,branch);if(pt){inside=mid;tip=pt}else outside=mid}
+         segment(cur||prev,tip);
+       }
+       prev=cur;prevH=height;
+     }
+   }
+ }
+ if(!vertices.length)return;
+ if(!ribbonProgram){
+   ribbonProgram=gl.createProgram();
+   for(const [type,source] of [[gl.VERTEX_SHADER,'attribute vec3 point;void main(){gl_Position=vec4(point,1.);}'],[gl.FRAGMENT_SHADER,'precision mediump float;uniform vec3 ink;void main(){gl_FragColor=vec4(ink,1.);}']]){
+     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(ribbonProgram,shader);
+   }
+   gl.bindAttribLocation(ribbonProgram,0,'point');gl.linkProgram(ribbonProgram);
+   ribbonBuffer=gl.createBuffer();
+ }
+ gl.useProgram(ribbonProgram);gl.bindBuffer(gl.ARRAY_BUFFER,ribbonBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);const ink=gl.getUniformLocation(ribbonProgram,'ink');
+ gl.depthMask(false);
+ if(rimCount){gl.uniform3f(ink,.42,.42,.42);gl.drawArrays(gl.TRIANGLES,0,rimCount)}
+ if(vertices.length/3>rimCount){gl.uniform3f(ink,.08,.35,.85);gl.drawArrays(gl.TRIANGLES,rimCount,vertices.length/3-rimCount)}
+ gl.depthMask(true);
+ gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,surfaceBuffer);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+}
+function home(){yaw=pitch=0;zoom=1;schedule()}
+$('sky').onclick=home;$('reset').onclick=()=>{params.forEach(f=>f());syncRadiusLimits();for(const [key,pair] of Object.entries(fields))for(const el of pair)el.value=p[key];$('side').value='both';home()};$('side').onchange=schedule;
+function scaleBy(k){zoom=Math.max(.3,Math.min(8,zoom*k));schedule()}
+$('zoomIn').onclick=()=>scaleBy(1.25);$('zoomOut').onclick=()=>scaleBy(.8);canvas.onwheel=e=>{e.preventDefault();scaleBy(Math.exp(-e.deltaY*.001))};let drag=null;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.009;pitch+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];schedule()}};canvas.onlostpointercapture=()=>drag=null;
+const grid={rings:3,angleStep:30};
+
+const storageKey='eccentricDisk.display.v1';
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ for(const key of ['litOuter','litInner']){const v=saved.tones?.[key];if(Number.isInteger(v)&&v>=0&&v<=100)$(key).value=v;}
+ const legacy={medium:[5,30],high:[8,15]}[saved.density];
+ if(Array.isArray(legacy))[grid.rings,grid.angleStep]=legacy;
+ for(const key of Object.keys(grid)){
+   const value=saved[key],input=$(key);
+   if(Number.isInteger(value)&&value>=+input.min&&value<=+input.max)grid[key]=value;
+   input.value=grid[key];
+ }
+ $('gridOn').checked=saved.gridOn??(saved.density!=='off');
+ for(const id of ['outerBasis','innerBasis'])$(id).checked=saved[id]===true;
+ if(typeof saved.horizon==='boolean')$('horizon').checked=saved.horizon;
+ if(typeof saved.edge==='boolean')$('edge').checked=saved.edge;
+}catch{}
+function applyAppearance(){
+ const gray=k=>'hsl(0,0%,'+$(k).value+'%)';
+ for(const key of ['litOuter','litInner'])$(key+'Value').value=$(key).value+'%';
+ $('innerLitKey').style.background='linear-gradient(90deg,#fafafa,'+gray('litInner')+')';
+ $('litKey').style.background='linear-gradient(90deg,#fafafa,'+gray('litOuter')+')';
+ $('shadeKey').style.background='#050505';
+ $('horizonKey').hidden=!$('horizon').checked;document.querySelector('i[style*="ff211f"]').parentElement.hidden=!$('edge').checked;schedule()}
+function saveAppearance(){
+ applyAppearance();
+ try{localStorage.setItem(storageKey,JSON.stringify({tones:{litOuter:+$('litOuter').value,litInner:+$('litInner').value},outerBasis:$('outerBasis').checked,innerBasis:$('innerBasis').checked,gridOn:$('gridOn').checked,...grid,edge:$('edge').checked,horizon:$('horizon').checked}))}catch{}
+}
+for(const key of ['litOuter','litInner'])$(key).oninput=saveAppearance;
+for(const id of ['gridOn','edge','horizon','outerBasis','innerBasis'])$(id).onchange=saveAppearance;
+for(const key of Object.keys(grid)){
+ const input=$(key);
+ input.oninput=()=>{if(input.value!==''&&input.validity.valid){grid[key]=input.valueAsNumber;saveAppearance()}};
+ input.onchange=()=>{input.value=grid[key]};
+}
+applyAppearance();
+if(gl){try{init();new ResizeObserver(schedule).observe(canvas);schedule()}catch(e){$('err').textContent=e.message}}else $('err').textContent='This 3D view requires a browser with WebGL support.';
+async function paintSvg(ctx,element,x,y,w,h,styles=''){
+ const svg=element.cloneNode(true);
+ svg.removeAttribute('style');svg.setAttribute('width',w);svg.setAttribute('height',h);
+ svg.setAttribute('color','#303030');
+ if(styles){const style=document.createElementNS('http://www.w3.org/2000/svg','style');style.textContent=styles;svg.prepend(style)}
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+ try{const img=new Image();img.src=url;await img.decode();ctx.drawImage(img,x,y,w,h)}finally{URL.revokeObjectURL(url)}
+}
+// Single-page PDF with a JPEG figure. All stream offsets are byte offsets.
+function figurePdf(jpeg,w,h,pw=595,ph=842){
+ const enc=new TextEncoder(),parts=[],offsets=[0];let size=0;
+ function add(v){const bytes=typeof v==='string'?enc.encode(v):v;parts.push(bytes);size+=bytes.length}
+ function obj(n,body){offsets[n]=size;add(n+' 0 obj\n');add(body);add('\nendobj\n')}
+ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Figure 4 0 R >> >> /Contents 5 0 R >>');
+ offsets[4]=size;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');add(jpeg);add('\nendstream\nendobj\n');
+ const stream='q\n'+pw+' 0 0 '+ph+' 0 0 cm\n/Figure Do\nQ\n';obj(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+ const start=size;add('xref\n0 6\n0000000000 65535 f \n');for(const offset of offsets.slice(1))add(String(offset).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})
+}
+$('savePdf').onclick=async()=>{
+ const button=$('savePdf');button.disabled=true;
+ try{
+   drawProfile();draw();
+   if(!gl||!program||$('err').textContent)throw Error('Check the model and 3D view before saving.');
+   const plotOnly=$('pdfScope').value==='plot';
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   const pw=plotOnly?w*.75:595,ph=plotOnly?h*.75:842;
+   const page=document.createElement('canvas');page.width=plotOnly?canvas.width:1190;page.height=plotOnly?canvas.height:1684;
+   const ctx=page.getContext('2d');ctx.scale(page.width/pw,page.height/ph);ctx.fillStyle='white';ctx.fillRect(0,0,pw,ph);
+   function label(text,x,y,font){ctx.fillStyle='#303030';ctx.font=font;ctx.fillText(text,x,y)}
+   if(!plotOnly){
+     label('Disk Shadow Viewer',30,32,'bold 23px sans-serif');
+     label('Shadows cast by a misaligned inner disk',30,47,'11px sans-serif');
+     label($('orientation').textContent+'  /  '+$('side').selectedOptions[0].textContent,30,60,'12px sans-serif');
+   }
+   const k=plotOnly?.75:Math.min(535/w,340/h),x=plotOnly?0:(595-w*k)/2,y=plotOnly?0:72;
+   ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.drawImage(canvas,0,0,w,h);
+   const base=canvas.getBoundingClientRect();
+   const local=el=>{const r=el.getBoundingClientRect();return [r.left-base.left,r.top-base.top,r.width,r.height]};
+   const compass=local($('compass')),scale=local($('scale')),scaleText=$('scale').textContent;
+   const profile=$('profile').cloneNode(true);
+   const rows=Object.entries(groups).map(([title,items])=>[title,items.map(([key,name])=>name+' = '+p[key])]);
+   const active=['edge','horizon','outerBasis','innerBasis'].filter(id=>$(id).checked).map(id=>({edge:['Shadow boundary','#ff211f'],horizon:['Horizon','#165acf'],outerBasis:['Outer basis','#166958'],innerBasis:['Inner basis','#7c4293']})[id]);
+   const compassCopy=$('compass').cloneNode(true);
+   await paintSvg(ctx,$('basisOverlay'),0,0,w,h);
+   await paintSvg(ctx,compassCopy,...compass,'text{font:bold 13px sans-serif;fill:#303030}');
+   label(scaleText,scale[0],scale[1]+11,'12px sans-serif');ctx.fillRect(scale[0],scale[1]+scale[3]-2,scale[2],2);ctx.restore();
+   if(!plotOnly){
+   let lx=30;for(const [name,color] of active){ctx.fillStyle=color;ctx.fillRect(lx,425,13,2);label(name,lx+17,429,'10px sans-serif');lx+=ctx.measureText(name).width+31}
+   label('Outer disk height profile',30,462,'bold 15px sans-serif');
+   await paintSvg(ctx,profile,30,470,535,184,'text{font:13px sans-serif}');
+   label('Disk parameters',30,683,'bold 15px sans-serif');
+   let px=30;for(const [title,items] of rows){label(title,px,706,'bold 11px sans-serif');items.forEach((v,i)=>label(v,px,724+14*i,'10px sans-serif'));px+=title==='Eccentric orbit'?143:157}
+   }
+   const blob=await new Promise(resolve=>page.toBlob(resolve,'image/jpeg',.97));if(!blob)throw Error('The figure could not be encoded.');
+   const url=URL.createObjectURL(figurePdf(new Uint8Array(await blob.arrayBuffer()),page.width,page.height,pw,ph));
+   const link=document.createElement('a');link.href=url;link.download=plotOnly?'disk-shadow-3d.pdf':'disk-shadow.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){$('err').textContent='PDF export: '+e.message}finally{button.disabled=false}
+};
+const tracks=new Map(),movieParams=Object.values(groups).flat();
+const isMoviePA=k=>k==='pi'||k==='po';
+function refreshTracks(){
+ for(const [key,row] of tracks)for(const option of row.querySelector('select').options)option.disabled=option.value!==key&&tracks.has(option.value);
+ const rows=Array.from($('ranges').children);
+ for(const [index,row] of rows.entries()){
+   row.querySelector('.loop-level').textContent=String(index+1);
+   row.querySelector('.move-up').disabled=!row.previousElementSibling;
+   row.querySelector('.move-down').disabled=!row.nextElementSibling;
+ }
+ $('addRange').disabled=tracks.size===movieParams.length;
+}
+function addRange(key){
+ const row=document.createElement('div');row.className='settings-row';
+ row.innerHTML='<strong class="loop-level"></strong><label>Parameter<select></select></label><label>From<input type="number" required step="any"></label><label>To<input type="number" required step="any"></label><label><span class="increment-label">Increment</span><input type="number" required min="0" step="any"></label><button type="button" class="move-up" aria-label="Move range up" title="Move range up">↑</button><button type="button" class="move-down" aria-label="Move range down" title="Move range down">↓</button><button type="button" class="remove-range">Remove</button>';
+ const select=row.querySelector('select'),[from,to,increment]=row.querySelectorAll('input');
+ for(const [group,items] of Object.entries(groups)){
+   const section=document.createElement('optgroup');section.label=group;
+   for(const [id,label] of items)section.append(new Option(label,id));
+   select.append(section);
+ }
+ function configure(){
+   const [,label,min,max,step]=movieParams.find(item=>item[0]===key);
+   const unit=label.includes('(°)')?'deg':label.includes('(au)')?'au':'dimensionless';
+   row.querySelector('.increment-label').textContent='Increment ('+unit+')';
+   increment.value=unit==='deg'?5:unit==='au'?1:step;
+   for(const input of [from,to]){
+     if(isMoviePA(key)){input.removeAttribute('min');input.removeAttribute('max')}
+     else{input.min=min;input.max=max}
+   }
+   const slider=fields[key][1];
+   from.value=(key==='ii'||key==='io')?0:slider.min;
+   to.value=slider.max;
+ }
+ select.value=key;configure();tracks.set(key,row);
+ select.onchange=()=>{tracks.delete(key);key=select.value;tracks.set(key,row);configure();refreshTracks()};
+ row.querySelector('.move-up').onclick=()=>{
+   if(row.previousElementSibling)row.previousElementSibling.before(row);
+   refreshTracks();
+ };
+ row.querySelector('.move-down').onclick=()=>{
+   if(row.nextElementSibling)row.nextElementSibling.after(row);
+   refreshTracks();
+ };
+ row.querySelector('.remove-range').onclick=()=>{tracks.delete(key);row.remove();refreshTracks()};
+ $('ranges').append(row);refreshTracks();
+}
+$('addRange').onclick=()=>addRange(movieParams.find(([key])=>!tracks.has(key))[0]);
+addRange('ii');
+function sampleCount(from,to,increment){
+ if(from===to)return 1;
+ const q=Math.abs(to-from)/increment,nearest=Math.round(q);
+ const intervals=nearest>0&&Math.abs(q-nearest)<=4*Number.EPSILON*Math.max(1,q)?nearest:Math.ceil(q);
+ return Math.max(1,intervals)+1;
+}
+function movieState(original,ranges,index){
+ const state={...original};
+ for(let i=ranges.length-1;i>=0;i--){
+   const {key,from,to,increment,steps}=ranges[i],digit=index%steps;
+   index=Math.floor(index/steps);
+   const v=digit===steps-1?to:from+Math.sign(to-from)*digit*increment;
+   state[key]=isMoviePA(key)?((v%360)+360)%360:v;
+ }
+ return state;
+}
+const canRecord=typeof MediaRecorder!=='undefined'&&typeof canvas.captureStream==='function';
+$('movieSave').disabled=!canRecord;
+if(!canRecord)$('movieStatus').textContent='This browser supports preview only.';
+let movieRunning=false,stopMovie=false;
+$('movieStop').onclick=()=>{stopMovie=true};
+function drawMovieLabels(ctx,ranges,w,h){
+ const size=Math.min(16,(h-24)/(ranges.length*1.45)),pitch=size*1.45;
+ const setFont=(italic,px)=>{ctx.font=(italic?'italic ':'')+px+'px "STIX Two Text","Times New Roman",serif'};
+ ctx.save();ctx.textBaseline='alphabetic';
+ ranges.forEach(({key},i)=>{
+   // Share the operator names, subscripts and italic conventions with the control labels.
+   const math=fields[key][0].parentElement.querySelector('label math');
+   const parts=math.querySelectorAll('mi'),base=parts[0],subscript=parts[1];
+   const unit=fields[key][1].getAttribute('aria-label');
+   const value=Number(p[key].toFixed(3)).toString().replace('-','−');
+   const suffix=' = '+value+(unit.includes('(°)')?'°':unit.includes('(au)')?' au':'');
+   const runs=[[base.textContent,base.getAttribute('mathvariant')!=='normal',size,0]];
+   if(subscript)runs.push([subscript.textContent,subscript.getAttribute('mathvariant')==='italic',size*.72,size*.24]);
+   runs.push([suffix,false,size,0]);
+   let width=0;
+   for(const [text,italic,px] of runs){setFont(italic,px);width+=ctx.measureText(text).width}
+   let x=w-width-14;const y=9+size+i*pitch;
+   ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x-6,y-size-2,width+12,pitch);
+   ctx.fillStyle='#222';
+   for(const [text,italic,px,dy] of runs){setFont(italic,px);ctx.fillText(text,x,y+dy);x+=ctx.measureText(text).width}
+ });
+ ctx.restore();
+}
+async function runMovie(save){
+ if(movieRunning)return;
+ const duration=$('movieDuration');
+ const status=$('movieStatus'),original={...p},ranges=[];
+ if(!tracks.size){status.textContent='Add a parameter range first.';return}
+ for(const row of $('ranges').children){
+   const key=row.querySelector('select').value,[from,to,increment]=row.querySelectorAll('input');
+   if(![from,to,increment].every(input=>input.reportValidity()))return;
+   const delta=increment.valueAsNumber;
+   if(!(delta>0)){status.textContent='Increment must be greater than zero.';increment.focus();return}
+   ranges.push({key,from:from.valueAsNumber,to:to.valueAsNumber,increment:delta,steps:sampleCount(from.valueAsNumber,to.valueAsNumber,delta)});
+ }
+ if(!duration.reportValidity())return;
+ const ms=duration.valueAsNumber*1000,total=ranges.reduce((n,r)=>n*r.steps,1);
+ if(!Number.isSafeInteger(total)){status.textContent='Increase the increment or narrow the ranges.';return}
+ const lo={...original},hi={...original};
+ for(const {key,from,to} of ranges){lo[key]=Math.min(from,to);hi[key]=Math.max(from,to)}
+ if(hi.Re>=Math.min(lo.Rc,lo.Ro)||hi.Ri>lo.Ro){
+   status.textContent='Every combination must satisfy Re < Rc, Re < Rout and Ri ≤ Rout.';return;
+ }
+ if(!gl||!program){status.textContent='The 3D view must be available.';return}
+ const locked=[...document.querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el!==$('movieStop'));
+ movieRunning=true;stopMovie=false;locked.forEach(el=>el.disabled=true);$('movieStop').disabled=false;
+ let stream,recorder,finished,recError;
+ const chunks=[];
+ try{
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   const output=document.createElement('canvas'),frame=document.createElement('canvas');
+   const scale=Math.min(2560/Math.max(w,h),4);
+   for(const c of [output,frame]){c.width=Math.max(2,2*Math.round(w*scale/2));c.height=Math.max(2,2*Math.round(h*scale/2))}
+   const ctx=frame.getContext('2d'),out=output.getContext('2d');ctx.scale(frame.width/w,frame.height/h);
+   if(save){
+     stream=output.captureStream(30);
+     const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+     recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:Math.max(8000000,Math.round(output.width*output.height*6))});
+     finished=new Promise(resolve=>{recorder.onstop=resolve});
+     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     recorder.onerror=e=>{recError=e.error||Error('Recording failed.');stopMovie=true};
+   }
+   for(let index=0;index<total&&!stopMovie;index++){
+     const frameStart=performance.now();
+     Object.assign(p,movieState(original,ranges,index));
+     for(const {key} of ranges)for(const el of fields[key])el.value=Number(p[key].toFixed(3));
+     drawProfile();draw(save?scale:undefined);
+     const captions=ranges.map(({key})=>symbols[key][0]+' = '+Number(p[key].toFixed(3)));
+     status.textContent=(index+1)+' / '+total+' · '+captions.join(' · ');
+     if(save){
+       ctx.drawImage(canvas,0,0,w,h);
+       const base=canvas.getBoundingClientRect();
+       const box=el=>{const r=el.getBoundingClientRect();return [(r.left-base.left)*w/base.width,(r.top-base.top)*h/base.height,r.width*w/base.width,r.height*h/base.height]};
+       if($('basisOverlay').childElementCount)await paintSvg(ctx,$('basisOverlay'),0,0,w,h);
+       await paintSvg(ctx,$('compass'),...box($('compass')),'text{font:bold 13px sans-serif;fill:#303030}');
+       const [x,y,sw,sh]=box($('scale'));
+       ctx.fillStyle='#303030';ctx.font='12px sans-serif';ctx.fillText($('scale').textContent,x,y+11);ctx.fillRect(x,y+sh-2,sw,2);
+       drawMovieLabels(ctx,ranges,w,h);
+       out.drawImage(frame,0,0);
+       if(index===0){recorder.start();out.drawImage(frame,0,0)}
+     }
+     const end=performance.now()+Math.max(1000/30,ms/total-(performance.now()-frameStart));
+     while(!stopMovie&&performance.now()<end)await new Promise(resolve=>setTimeout(resolve,Math.min(60,end-performance.now())));
+
+   }
+   if(recError)throw recError;
+   if(save&&!stopMovie){
+     await new Promise(resolve=>setTimeout(resolve,70));recorder.stop();await finished;
+     if(!chunks.length)throw Error('No video frames were recorded.');
+     const type=recorder.mimeType||chunks[0].type,url=URL.createObjectURL(new Blob(chunks,{type}));
+     const a=document.createElement('a');a.href=url;a.download='disk-shadow-'+ranges.map(r=>r.key).join('-')+'.'+(type.includes('mp4')?'mp4':'webm');
+     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   }
+   status.textContent=stopMovie?'Cancelled.':save?'Movie saved.':'Preview complete.';
+ }catch(e){status.textContent='Movie: '+e.message}
+ finally{
+   if(recorder&&recorder.state!=='inactive')recorder.stop();
+   if(stream)stream.getTracks().forEach(track=>track.stop());
+   Object.assign(p,original);syncRadiusLimits();for(const [key,pair] of Object.entries(fields))for(const el of pair)el.value=p[key];
+   locked.forEach(el=>el.disabled=false);$('movieStop').disabled=true;movieRunning=false;schedule();
+ }
+}
+$('moviePreview').onclick=()=>runMovie(false);$('movieSave').onclick=()=>runMovie(true);
+</script></html>
