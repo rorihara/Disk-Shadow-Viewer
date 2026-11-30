@@ -4,7 +4,7 @@
 
 ## Quick start
 
-Download [disk-shadow.html](./disk-shadow.html) and open it in a browser with WebGL enabled. The viewer runs locally from this single file, without an installation, build step, or server.
+Download [disk-shadow-viewer.html](./disk-shadow-viewer.html) and open it in a browser with WebGL enabled. The viewer runs locally from this single file, without an installation, build step, or server.
 
 For a first experiment, increase **Inner disk → Aspect ratio** to widen the shadows, then change **Position angle** to move them around the outer disk. Drag the plot to rotate it, scroll to zoom, and select **Reset to sky view** to return to north up and east left.
 
