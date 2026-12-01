@@ -12,11 +12,7 @@ Each disk has an orthonormal basis. The unit vector $\mathbf{l}$ lies along the 
 
 In **Relative to outer disk** mode, the misalignment angle $\Delta$ specifies the angle between the two disk planes. The axis angle $\gamma$ specifies the direction of the **rotation axis** in the outer disk plane, measured from $\mathbf{l}_{\mathrm{o}}$ toward $\mathbf{m}_{\mathrm{o}}$. The rotation axis and the resulting inner disk normal are
 
-```math
-\mathbf{k}
-= \cos\gamma\,\mathbf{l}_{\mathrm{o}}
-+ \sin\gamma\,\mathbf{m}_{\mathrm{o}}
-```
+$$\mathbf{k} = \cos\gamma\,\mathbf{l}_{\mathrm{o}} + \sin\gamma\,\mathbf{m}_{\mathrm{o}}$$
 
 ```math
 \mathbf{n}_{\mathrm{i}}^{*}
