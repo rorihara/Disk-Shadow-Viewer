@@ -62,7 +62,16 @@ The position of a point on the scattering surface is
 
 ### Inner disk and shadow boundaries
 
-The inner disk is an opaque surface with constant aspect ratio $`h_r`$. At in-plane radius $`R_{\mathrm{i}}`$, its upper and lower surface heights are $`\pm h_rR_{\mathrm{i}}`$. Its half-opening angle is $`\delta=\arctan(h_r)`$.
+The inner disk is an opaque circular disk with constant aspect ratio $`h_r`$. Its upper and lower surfaces are
+
+```math
+\mathbf{S}_{\mathrm{i}}(R_{\mathrm{i}},\phi_{\mathrm{i}})
+= R_{\mathrm{i}}\bigl(\cos\phi_{\mathrm{i}}\,\mathbf{l}_{\mathrm{i}}
++\sin\phi_{\mathrm{i}}\,\mathbf{m}_{\mathrm{i}}\bigr)
+\pm h_rR_{\mathrm{i}}\,\mathbf{n}_{\mathrm{i}}
+```
+
+Here $`R_{\mathrm{i}}`$ is the in-plane radius and $`\phi_{\mathrm{i}}`$ is measured from $`\mathbf{l}_{\mathrm{i}}`$ toward $`\mathbf{m}_{\mathrm{i}}`$. The disk's half-opening angle is $`\delta=\arctan(h_r)`$.
 
 Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ point from the star to a point on the outer surface. A point lies in shadow when
 
