@@ -2,15 +2,12 @@
 A browser-based tool for viewing shadows cast by a misaligned inner disk onto an outer disk. Adjust the disk geometry to see how the shadows and horizon appear from different viewing angles.
 
 ## Quick start
-
-Download [disk-shadow-viewer.html](./disk-shadow-viewer.html) and open it in a browser with WebGL enabled. The viewer runs locally from this single file, without an installation, build step, or server.
+Download [disk-shadow-viewer.html](https://raw.githubusercontent.com/rorihara/Disk-Shadow-Viewer/main/disk-shadow-viewer.html) and open it in a browser with WebGL enabled. The viewer runs locally from this single file, without an installation, build step, or server.
 
 ## Model
-
 The model places the star at the origin and determines which points on the outer disk’s scattering surface are shadowed by the inner disk. The red curves mark the boundaries of the shadow cast by stellar light. The blue curve, called the *horizon*, traces the points where the observer’s line of sight is tangent to the scattering surface.
 
 ### Disk coordinates and relative orientation
-
 Each disk has an orthonormal basis. The unit vector $\mathbf{l}$ lies along the line of nodes in the sky plane, $\mathbf{m}$ lies perpendicular to $\mathbf{l}$ in the disk plane, and $\mathbf{n}=\mathbf{l}\times\mathbf{m}$ is the disk normal. Subscripts $\mathrm{i}$ and $\mathrm{o}$ denote the inner and outer disks. Each disk’s azimuth is measured from its own $\mathbf{l}$ toward its own $\mathbf{m}$, so $\phi_{\mathrm{i}}$ and $\phi_{\mathrm{o}}$ refer to different coordinate frames.
 
 In **Relative to outer disk** mode, the misalignment angle $\Delta$ specifies the angle between the two disk planes. The axis angle $\gamma$ specifies the direction of the **rotation axis** in the outer disk plane, measured from $\mathbf{l}_{\mathrm{o}}$ toward $\mathbf{m}_{\mathrm{o}}$. The rotation axis and the resulting inner disk normal are
