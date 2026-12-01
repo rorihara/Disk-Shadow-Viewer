@@ -1,4 +1,5 @@
-# Disk Shadow Viewer <sub>for Misaligned Inner Disks</sub>
+# Disk Shadow Viewer
+A browser-based tool for previewing shadows cast by a misaligned inner disk onto an outer disk. Adjust the disk geometry to see how the shadows and horizon appear from different viewing angles.
 
 ## Quick start
 
