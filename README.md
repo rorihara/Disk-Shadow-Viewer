@@ -15,7 +15,7 @@ In **Relative to outer disk** mode, the misalignment angle $\Delta$ specifies th
 $$
 \mathbf{k}
 = \cos\gamma\,\mathbf{l}_{\mathrm{o}}
-+ \sin\gamma\,\mathbf{m}_{\mathrm{o}},
++ \sin\gamma\,\mathbf{m}_{\mathrm{o}}.
 $$
 
 $$
@@ -24,7 +24,7 @@ $$
 + \sin\Delta\,(\mathbf{k}\times\mathbf{n}_{\mathrm{o}}).
 $$
 
-For example, when $\gamma=0^\circ$, the inner disk rotates about $\mathbf{l}_{\mathrm{o}}$. As $\Delta$ increases from zero, its normal tilts toward $-\mathbf{m}_{\mathrm{o}}$. Since reversing a disk normal describes the same plane, the misalignment angle in **Sky orientation** mode is calculated as $\Delta=\arccos\lvert\mathbf{n}_{\mathrm{i}}\cdot\mathbf{n}_{\mathrm{o}}\rvert$, in the range $0^\circ$ to $90^\circ$.
+For example, when $\gamma=0^\circ$, the inner disk rotates about $\mathbf{l}_{\mathrm{o}}$. As $\Delta$ increases from zero, its normal tilts toward $-\mathbf{m}_{\mathrm{o}}$. Since reversing a disk normal describes the same plane, the misalignment angle in **Sky orientation** mode is calculated as $\Delta=\arccos\left|\mathbf{n}_{\mathrm{i}}\cdot\mathbf{n}_{\mathrm{o}}\right|$, in the range $0^\circ$ to $90^\circ$.
 
 ### Outer disk scattering surface
 
