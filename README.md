@@ -1,4 +1,4 @@
-# Disk Shadow Viewer <small>for Misaligned Inner Disks</small>
+# Disk Shadow Viewer <sub>for Misaligned Inner Disks</sub>
 
 ## Quick start
 
