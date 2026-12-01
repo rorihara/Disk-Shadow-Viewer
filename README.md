@@ -1,6 +1,5 @@
 # Disk Shadow Viewer
-
-**Shadows cast by a misaligned inner disk.** 
+<sub>for Misaligned Inner Disks</sub>
 
 ## Quick start
 
