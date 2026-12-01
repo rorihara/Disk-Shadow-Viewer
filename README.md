@@ -19,9 +19,9 @@ In **Relative to outer disk** mode, $\Delta$ is the misalignment angle and $\gam
 ```
 
 ```math
-\vec{\mathrm{n}}_{\mathrm{i}}^{*}
-= \cos\Delta\,\vec{\mathrm{n}}_{\mathrm{o}}
-+ \sin\Delta\,(\vec{\mathrm{k}}\times\vec{\mathrm{n}}_{\mathrm{o}})
+\mathbf{n}_{\mathrm{i}}^{*}
+= \cos\Delta\,\mathbf{n}_{\mathrm{o}}
++ \sin\Delta\,(\mathbf{k}\times\mathbf{n}_{\mathrm{o}})
 ```
 
 At $\gamma=0^\circ$, the rotation axis is $\mathbf{l}_{\mathrm{o}}$, and increasing $\Delta$ initially tips the normal toward $-\mathbf{m}_{\mathrm{o}}$. Reversing a disk normal describes the same plane. In **Sky orientation** mode, the angle between disk planes is therefore
