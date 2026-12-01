@@ -12,13 +12,17 @@ Each disk has an orthonormal basis. The unit vector $\mathbf{l}$ lies along the 
 
 In **Relative to outer disk** mode, the misalignment angle $\Delta$ specifies the angle between the two disk planes. The axis angle $\gamma$ specifies the direction of the **rotation axis** in the outer disk plane, measured from $\mathbf{l}_{\mathrm{o}}$ toward $\mathbf{m}_{\mathrm{o}}$. The rotation axis and the resulting inner disk normal are
 
-$$\mathbf{k} = \cos\gamma\,\mathbf{l}_{\mathrm{o}} + \sin\gamma\,\mathbf{m}_{\mathrm{o}}.$$
+```math
+\mathbf{k}
+= \cos\gamma\,\mathbf{l}_{\mathrm{o}}
++ \sin\gamma\,\mathbf{m}_{\mathrm{o}}
+```
 
-$$
+```math
 \mathbf{n}_{\mathrm{i}}^{*}
 = \cos\Delta\,\mathbf{n}_{\mathrm{o}}
-+ \sin\Delta\,(\mathbf{k}\times\mathbf{n}_{\mathrm{o}}).
-$$
++ \sin\Delta\,(\mathbf{k}\times\mathbf{n}_{\mathrm{o}})
+```
 
 For example, when $\gamma=0^\circ$, the inner disk rotates about $\mathbf{l}_{\mathrm{o}}$. As $\Delta$ increases from zero, its normal tilts toward $-\mathbf{m}_{\mathrm{o}}$. Since reversing a disk normal describes the same plane, the misalignment angle in **Sky orientation** mode is calculated as $\Delta=\arccos\left|\mathbf{n}_{\mathrm{i}}\cdot\mathbf{n}_{\mathrm{o}}\right|$, in the range $0^\circ$ to $90^\circ$.
 
