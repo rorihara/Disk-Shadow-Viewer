@@ -40,14 +40,14 @@ The radius is $A(1-e)$ at periapsis and $A(1+e)$ at apoapsis. When $e=0$, the ri
 
 The heights of the upper and lower scattering surfaces depend on the ring’s **semimajor axis** $A$:
 
-$
+$$
 H(A)=\pm H_{\mathrm{c}}
 \left(
 \frac{A^\alpha-R_{\mathrm{e}}^\alpha}
      {R_{\mathrm{c}}^\alpha-R_{\mathrm{e}}^\alpha}
 \right)^{\beta/\alpha},
 \qquad R_{\mathrm{e}}\le A\le R_{\mathrm{out}}.
-$
+$$
 
 | Parameters | Role in the model |
 |---|---|
