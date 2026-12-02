@@ -98,7 +98,7 @@ For the axisymmetric inner-disk model with height $`h_r r`$, the shadow boundary
 \le\sin\delta=\frac{h_r}{\sqrt{1+h_r^2}}.
 ```
 
-Equality gives the shadow boundary. The viewer and NPZ export use the same 3D boundary curves, calculated from the real roots of the resulting quartic equation in $`\tan(\phi_{\mathrm{o}}/2)`$ at each outer-disk semimajor axis. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. **Inner disk → Outer radius**, $`R_{\mathrm{i,out}}`$, is a display-only parameter: it sets the size of the schematic inner disk in the 3D view and is not used to calculate the shadows. The shadow cone extends outward without a finite radius in this model, so changing $`R_{\mathrm{i,out}}`$ does not move the shadow boundaries.
+Equality gives the shadow boundary. At each outer-disk semimajor axis, the boundary azimuths are calculated from the real roots of a quartic equation in $`t=\tan(\phi_{\mathrm{o}}/2)`$. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. The inner disk's Outer radius parameter, $`R_{\mathrm{i,out}}`$, only sets the size of the schematic disk shown in the 3D view. The shadow cone extends outward without a finite radius in this model, so changing $`R_{\mathrm{i,out}}`$ does not move the shadow boundaries.
 
 ### Horizon and viewing regions
 
