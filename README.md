@@ -2,7 +2,7 @@
 
 A browser-based viewer for shadows cast by a misaligned inner disk onto an outer disk. Adjust the disk geometry to preview the shadow boundaries and horizon from different viewing angles. The viewer evaluates a geometric model; it does not fit observations.
 
-![3D plot of disk shadows and horizon exported from the HTML viewer](./disk-shadow-3d.png)
+![3D plot of disk shadows and horizon exported from the HTML viewer](./disk-shadow-3d.pdf)
 
 ## Quick start
 
