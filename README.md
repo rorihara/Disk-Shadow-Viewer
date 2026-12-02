@@ -91,7 +91,7 @@ Here $`r>0`$ is distance along the shadow cone in the inner disk plane, not the 
 \mathbf{S}_{\mathrm{o}}-\mathbf{S}_{\mathrm{i}}=\mathbf{0}.
 ```
 
-For the axisymmetric inner-disk model with height $`h_r r`$, the shadow boundary can equivalently be found without explicitly solving for $`r`$ and $`\phi_{\mathrm{i}}`$. Let $`\mathbf{u}=\mathbf{S}{\mathrm{o}}/\lVert\mathbf{S}{\mathrm{o}}\rVert`$ point from the star to the outer surface. The viewer marks a point as shadowed when
+For the axisymmetric inner-disk model with height $`h_r r`$, the shadow boundary can equivalently be found without explicitly solving for $`r`$ and $`\phi_{\mathrm{i}}`$. Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ point from the star to the outer surface. The viewer marks a point as shadowed when
 
 ```math
 \left|\mathbf{u}\cdot\mathbf{n}_{\mathrm{i}}\right|
