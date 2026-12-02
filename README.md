@@ -1,4 +1,4 @@
-<img src="./images/disk-shadow-3d.png" alt="Disk shadow 3D view" width="160" align="right">
+<img src="./disk-shadow-3d.png" alt="Disk shadow 3D view" width="250" align="right">
 
 <h1 style="border-bottom: none;">Disk Shadow Viewer</h1>
 
