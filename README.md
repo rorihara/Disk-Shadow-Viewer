@@ -117,14 +117,12 @@ The default **Target duration** is **1 second**. Large sweeps can take longer to
 
 ### NumPy geometry
 
-Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures as PDFs. See [sky-image-with-grid.py](./sky-image-with-grid.py) and [sky-image-with-grid-example.py](./sky-image-with-grid-example.py) for plotting examples.
+Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures as PDFs. See [plot_example.py](./plot_example.py) for plotting examples.
 
-Example: model geometry overlaid on a synthetic observation ([PDF](./images/sky-view-example.pdf)).
-
-![Example sky-view output over a synthetic observation](./images/sky-view-example.png)
+![Example sky-view output over a synthetic observation](./disk-shadow-3d.pdf)
 
 ## Author and reference
 
-Created by **Ryuta Orihara** (roriharaiba@gmail.com).
+Created by **Ryuta Orihara** (orihara.r.2163@m.isct.ac.jp, roriharaiba@gmail.com).
 
 Orihara, R. & Momose, M. (2025). [Shadow-Based Framework for Estimating Transition Disk Geometries](https://arxiv.org/abs/2505.06044).
