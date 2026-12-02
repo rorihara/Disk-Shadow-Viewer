@@ -437,7 +437,7 @@ function drawSharedCurves(unit,w,h,farOpacity){
 }
 let ribbonProgram,ribbonBuffer;
 function drawDiskLines(hout,unit,w,h){
- const horizon=$('horizon').checked&&p.io!==0;
+ const horizon=$('horizon').checked;
  if(!horizon)return;
  const [L,M,N]=basis(p.io,p.po);
  const vertices=[],omega=p.w*rad, eccentricFactor=1-p.e*p.e;
@@ -466,7 +466,10 @@ function drawDiskLines(hout,unit,w,h){
    for(const [v,sign] of [[a,1],[a,-1],[b,1],[b,1],[a,-1],[b,-1]])
      vertices.push((v[0]+sign*ox)*2/w,(v[1]+sign*oy)*2/h,v[2]);
  }
- if(horizon)for(const side of [1,-1]){
+ if(Math.abs(p.io)<1e-10){
+   let previous=project(p.Re,0,0,.0005);
+   for(let i=1;i<=720;i++){const point=project(p.Re,0,2*Math.PI*i/720,.0005);segment(previous,point);previous=point}
+ }else if(horizon)for(const side of [1,-1]){
    for(const branch of [0,1]){
      let prev=null,prevH=0;
      for(let i=0;i<=512;i++){
@@ -645,27 +648,26 @@ function visibleSkySegments(segments,regionMask,selectNear,depth,width,height,au
  return new Float64Array(out);
 }
 let cachedCurveGeometry=null,cachedCurveKey='';
-function sharedCurveGeometry(){
- const key=JSON.stringify([p,grid.rings,grid.angleStep,+$('litOuter').value,+$('litInner').value]);
+function sharedCurveGeometry(forExport=false){
+ const key=JSON.stringify([forExport,p,grid.rings,grid.angleStep,+$('litOuter').value,+$('litInner').value]);
  if(key===cachedCurveKey&&cachedCurveGeometry)return cachedCurveGeometry;
  const nr=257,nphi=721,ni=129,nphiInner=361,taumax=2*Math.PI;
  const A=Float64Array.from({length:nr},(_,j)=>p.Re+(p.Ro-p.Re)*j/(nr-1));
  const phi=Float64Array.from({length:nphi},(_,j)=>taumax*j/(nphi-1));
  const Ri=Float64Array.from({length:ni},(_,j)=>p.Ri*(.025/.265+(1-.025/.265)*j/(ni-1)));
  const phiI=Float64Array.from({length:nphiInner},(_,j)=>taumax*j/(nphiInner-1));
- const outer=new Float64Array(2*nr*nphi*3),innerSurface=new Float64Array(2*ni*nphiInner*3);
- const outerColor=new Uint8Array(2*nr*nphi*4),outerBothColor=new Uint8Array(2*nr*nphi*4),innerColor=new Uint8Array(2*ni*nphiInner*4);
+ const outer=forExport?new Float64Array(2*nr*nphi*3):null,innerSurface=forExport?new Float64Array(2*ni*nphiInner*3):null;
+ const outerColor=forExport?new Uint8Array(2*nr*nphi*4):null,outerBothColor=forExport?new Uint8Array(2*nr*nphi*4):null,innerColor=forExport?new Uint8Array(2*ni*nphiInner*4):null;
  const litOuter=+$('litOuter').value/100,litInner=+$('litInner').value/100;
  function grayPixel(array,index,tone){const color=Math.round(255*Math.max(0,Math.min(1,tone)));array.set([color,color,color,255],4*index)}
- const shadow=new Uint8Array(2*nr*nphi),far=new Uint8Array(2*nr*nphi),near=new Uint8Array(2*nr*nphi);
+ const shadow=forExport?new Uint8Array(2*nr*nphi):null,far=forExport?new Uint8Array(2*nr*nphi):null,near=forExport?new Uint8Array(2*nr*nphi):null;
  const shadowSegments=[],shadowBoundaryNear=[],horizonSegments=[];
  const [L,M,N]=basis(p.io,p.po),[Li,Mi,Ni]=basis(p.ii,p.pi);
  const eccFactor=1-p.e*p.e,omega=p.w*rad,limit=p.hr/Math.hypot(1,p.hr);
  const powerSpan=p.Rc**p.a-p.Re**p.a;
  const outerAt=(face,j,k)=>((face*nr+j)*nphi+k);
  function xyz(radius,height,angle,l,m,n){const c=Math.cos(angle),sin=Math.sin(angle);return [0,1,2].map(q=>radius*(c*l[q]+sin*m[q])+height*n[q])}
- const signed=new Float64Array(2*nr*nphi),horizon=new Float64Array(2*nr*nphi);
- for(let face=0;face<2;face++)for(let j=0;j<nr;j++){
+ if(forExport)for(let face=0;face<2;face++)for(let j=0;j<nr;j++){
    const a=A[j],power=Math.max(0,(a**p.a-p.Re**p.a)/powerSpan);
    const h=p.Hc*power**(p.b/p.a)*(face===0?1:-1);
    const derivative=p.Hc*p.b*a**(p.a-1)/powerSpan*Math.max(power,1e-30)**(p.b/p.a-1);
@@ -675,32 +677,274 @@ function sharedCurveGeometry(){
      const v=xyz(radius,h,angle,L,M,N),idx=outerAt(face,j,k),mag=Math.hypot(...v);
      outer.set(v,idx*3);
      const value=Math.abs((v[0]*Ni[0]+v[1]*Ni[1]+v[2]*Ni[2])/mag)-limit;
-     signed[idx]=value;shadow[idx]=value<=0?1:0;
+     shadow[idx]=value<=0?1:0;
      const facing=((face===0?1:-1)*eccFactor*N[2]-hPrime*M[2]*(Math.sin(angle)+p.e*Math.sin(omega)))/denom;
-     horizon[idx]=facing;far[idx]=facing<0?1:0;near[idx]=far[idx]?0:1;
+     far[idx]=facing<0?1:0;near[idx]=far[idx]?0:1;
      const fraction=j/(nr-1),radialTone=(.24*Math.sqrt(fraction)+.70*fraction**3.5)/.94;
      const tone=shadow[idx]?.02:.98+(litOuter-.98)*radialTone;
      grayPixel(outerColor,idx,tone);
      grayPixel(outerBothColor,idx,far[idx]?.55+.45*tone:tone);
    }
  }
- for(let face=0;face<2;face++)for(let j=0;j<ni;j++)for(let k=0;k<nphiInner;k++){
+ if(forExport)for(let face=0;face<2;face++)for(let j=0;j<ni;j++)for(let k=0;k<nphiInner;k++){
    const radius=Ri[j],v=xyz(radius,(face===0?1:-1)*p.hr*radius,phiI[k],Li,Mi,Ni);
    const idx=(face*ni+j)*nphiInner+k;innerSurface.set(v,idx*3);grayPixel(innerColor,idx,.98+(litInner-.98)*j/(ni-1));
  }
- function contours(values,segments,nearSegments=null){
-   function edge(i,j){const a=values[i],b=values[j];if((a<0)===(b<0)||a===b)return null;
-     const f=a/(a-b),x=3*i,y=3*j;
-     return {point:[0,1,2].map(q=>outer[x+q]+f*(outer[y+q]-outer[x+q])),facing:horizon[i]+f*(horizon[j]-horizon[i])};}
-   for(let face=0;face<2;face++)for(let j=0;j<nr-1;j++)for(let k=0;k<nphi-1;k++){
-     const a=outerAt(face,j,k),b=outerAt(face,j+1,k),c=outerAt(face,j+1,k+1),d=outerAt(face,j,k+1);
-     for(const triangle of [[a,b,c],[a,c,d]]){
-       const hits=[];for(let e=0;e<3;e++){const point=edge(triangle[e],triangle[(e+1)%3]);if(point)hits.push(point)}
-       if(hits.length===2){segments.push(...hits[0].point,...hits[1].point);if(nearSegments)nearSegments.push(hits[0].facing+hits[1].facing>=0?1:0)}
+ // At fixed A, the shadow-cone intersection with an eccentric ring is a
+ // quartic in t = tan(phi_o/2). Solve its real roots instead of tracing a
+ // contour through the angular surface mesh.
+ // Ferrari's factorization gives the real roots of the quartic. Work in
+ // |t| <= 1 (and solve the reciprocal polynomial for |t| >= 1) to avoid
+ // very large half-angle coordinates near phi_o = pi.
+ function closedFormRealRoots(coeff){
+   const scale=Math.max(...coeff.map(Math.abs));
+   if(!scale)return [];
+   coeff=coeff.map(v=>v/scale);
+   while(coeff.length>1&&Math.abs(coeff.at(-1))<1e-13)coeff.pop();
+   const quadratic=(a,b,c)=>{
+     if(Math.abs(a)<1e-14)return Math.abs(b)<1e-14?[]:[-c/b];
+     const discriminant=b*b-4*a*c;
+     if(discriminant < -1e-13*Math.max(1,b*b,Math.abs(4*a*c)))return [];
+     const root=Math.sqrt(Math.max(0,discriminant));
+     return [(-b-root)/(2*a),(-b+root)/(2*a)];
+   };
+   const cubic=(a,b,c,d)=>{
+     const P=c/a-b*b/(3*a*a),Q=2*b*b*b/(27*a*a*a)-b*c/(3*a*a)+d/a;
+     const discriminant=(Q/2)**2+(P/3)**3,shift=-b/(3*a);
+     if(discriminant>=0){const root=Math.sqrt(discriminant);return [Math.cbrt(-Q/2+root)+Math.cbrt(-Q/2-root)+shift]}
+     const amplitude=2*Math.sqrt(-P/3),angle=Math.acos(Math.max(-1,Math.min(1,3*Q/(P*amplitude))))/3;
+     return [0,1,2].map(k=>amplitude*Math.cos(angle-2*Math.PI*k/3)+shift);
+   };
+   let roots=[];
+   if(coeff.length===2)roots=[-coeff[0]/coeff[1]];
+   if(coeff.length===3)roots=quadratic(coeff[2],coeff[1],coeff[0]);
+   if(coeff.length===4)roots=cubic(coeff[3],coeff[2],coeff[1],coeff[0]);
+   if(coeff.length===5){
+     const [d,c,b,a]=coeff.slice(0,4).map(v=>v/coeff[4]);
+     const P=b-3*a*a/8,Q=c-a*b/2+a*a*a/8;
+     const R=d-a*c/4+a*a*b/16-3*a**4/256;
+     if(Math.abs(Q)<1e-14*Math.max(1,Math.abs(P),Math.abs(R))){
+       for(const z of quadratic(1,P,R))if(z>=-1e-12){const y=Math.sqrt(Math.max(0,z));roots.push(y-a/4,-y-a/4)}
+     }else{
+       const z=cubic(1,2*P,P*P-4*R,-Q*Q).filter(v=>v>1e-14).sort((x,y)=>y-x)[0];
+       if(z!==undefined){
+         const u=Math.sqrt(z),left=(P+z-Q/u)/2,right=(P+z+Q/u)/2;
+         roots.push(...quadratic(1,u,left).map(y=>y-a/4));
+         roots.push(...quadratic(1,-u,right).map(y=>y-a/4));
+       }
      }
    }
+   return roots.filter(x=>Number.isFinite(x)&&x>=-1-1e-9&&x<=1+1e-9)
+     .map(x=>Math.max(-1,Math.min(1,x))).sort((x,y)=>x-y)
+     .filter((x,i,all)=>i===0||x-all[i-1]>1e-7);
  }
- contours(signed,shadowSegments,shadowBoundaryNear);contours(horizon,horizonSegments);
+ function isolatedRealRoots(coeff){
+   const scale=Math.max(1,...coeff.map(Math.abs));
+   while(coeff.length>1&&Math.abs(coeff.at(-1))<1e-13*scale)coeff.pop();
+   const evalAt=x=>coeff.reduceRight((v,c)=>v*x+c,0);
+   if(coeff.length===1)return [];
+   if(coeff.length===2){const x=-coeff[0]/coeff[1];return x>=-1&&x<=1?[x]:[]}
+   const derivative=coeff.slice(1).map((v,i)=>v*(i+1));
+   const stops=[-1,...isolatedRealRoots(derivative),1].sort((a,b)=>a-b);
+   const roots=[];
+   for(const x of stops)if(Math.abs(evalAt(x))<1e-11*scale&&roots.every(r=>Math.abs(r-x)>1e-7))roots.push(x);
+   for(let i=0;i<stops.length-1;i++){
+     let lo=stops[i],hi=stops[i+1],fl=evalAt(lo),fh=evalAt(hi);
+     if(fl*fh>=0)continue;
+     for(let n=0;n<52;n++){const mid=(lo+hi)/2,fm=evalAt(mid);if(fl*fm<=0){hi=mid;fh=fm}else{lo=mid;fl=fm}}
+     const root=(lo+hi)/2;if(roots.every(r=>Math.abs(r-root)>1e-7))roots.push(root);
+   }
+   return roots.sort((a,b)=>a-b);
+ }
+ function realRootsOnUnitInterval(coeff){
+   const isolated=isolatedRealRoots([...coeff]);
+   const scale=Math.max(1,...coeff.map(Math.abs));
+   const value=x=>coeff.reduceRight((v,c)=>v*x+c,0);
+   const derivative=coeff.slice(1).map((v,i)=>v*(i+1));
+   const candidates=closedFormRealRoots(coeff).map(seed=>{
+     let x=seed;
+     for(let i=0;i<5;i++){
+       const slope=derivative.reduceRight((v,c)=>v*x+c,0);
+       if(Math.abs(slope)<1e-13*scale)break;
+       const next=x-value(x)/slope;
+       if(next< -1-1e-8||next>1+1e-8)break;
+       x=next;
+     }
+     return x;
+   }).sort((a,b)=>a-b);
+   if(candidates.length!==isolated.length||candidates.some((x,i)=>
+     Math.abs(value(x))>1e-9*scale||Math.abs(x-isolated[i])>1e-4))return isolated;
+   return candidates;
+ }
+ const mul=(a,b)=>{const out=Array(a.length+b.length-1).fill(0);a.forEach((v,i)=>b.forEach((w,j)=>out[i+j]+=v*w));return out};
+ function boundaryAngles(a,h){
+   const q=[1+p.e*Math.cos(omega),2*p.e*Math.sin(omega),1-p.e*Math.cos(omega)];
+   const semi=a*eccFactor,along=dot3(Ni,L),across=dot3(Ni,M),vertical=dot3(Ni,N);
+   const b=q.map((v,i)=>h*vertical*v);b[0]+=semi*along;b[1]+=2*semi*across;b[2]-=semi*along;
+   const b2=mul(b,b),q2=mul(q,q),d2=[1,0,2,0,1];
+   const poly=b2.map((v,i)=>v-limit*limit*(semi*semi*d2[i]+h*h*q2[i]));
+   const roots=[...realRootsOnUnitInterval(poly),...realRootsOnUnitInterval([...poly].reverse()).filter(x=>Math.abs(x)>1e-10).map(x=>1/x)];
+   if(Math.abs(poly[4])<1e-11*Math.max(1,...poly.map(Math.abs)))roots.push(Infinity);
+   return roots.map(t=>t===Infinity?Math.PI:(2*Math.atan(t)+taumax)%taumax)
+     .sort((x,y)=>x-y).filter((x,i,arr)=>i===0||x-arr[i-1]>1e-6);
+ }
+ const heightAt=a=>p.Hc*Math.max(0,(a**p.a-p.Re**p.a)/powerSpan)**(p.b/p.a);
+ const radiusAtHeight=h=>(p.Re**p.a+powerSpan*(h/p.Hc)**(p.a/p.b))**(1/p.a);
+ const curveA=Float64Array.from({length:nr},(_,j)=>radiusAtHeight(heightAt(p.Ro)*j/(nr-1)));
+ const shadowExtent=p.Ro*(1+p.e);
+ const shadowMaxChord=shadowExtent/100,shadowMaxDeviation=shadowExtent/5000;
+ function boundaryPoint(a,phi,face){
+   const r=a*eccFactor/(1+p.e*Math.cos(phi-omega));
+   return xyz(r,(face===0?1:-1)*heightAt(a),phi,L,M,N);
+ }
+ function appendBoundary(a0,phi0,a1,phi1,face,depth=0){
+   const v0=boundaryPoint(a0,phi0,face),v1=boundaryPoint(a1,phi1,face);
+   const chord=Math.hypot(...v0.map((v,i)=>v-v1[i]));
+   const midA=radiusAtHeight((heightAt(a0)+heightAt(a1))/2),expected=phi0+Math.atan2(Math.sin(phi1-phi0),Math.cos(phi1-phi0))/2;
+   const choices=boundaryAngles(midA,(face===0?1:-1)*heightAt(midA));
+   const middle=choices.map(phi=>[Math.abs(Math.atan2(Math.sin(phi-expected),Math.cos(phi-expected))),phi]).sort((a,b)=>a[0]-b[0])[0];
+   if(!middle||middle[0]>.3)return;
+   const vm=boundaryPoint(midA,middle[1],face);
+   const deviation=Math.hypot(...vm.map((v,i)=>v-(v0[i]+v1[i])/2));
+   if((chord>shadowMaxChord||deviation>shadowMaxDeviation)&&depth<13){
+     appendBoundary(a0,phi0,midA,middle[1],face,depth+1);
+     appendBoundary(midA,middle[1],a1,phi1,face,depth+1);
+     return;
+   }
+   if(chord>shadowMaxChord*2||deviation>shadowMaxDeviation*4)return;
+   shadowSegments.push(...v0,...v1);
+   const midPhi=expected;
+   const midPower=Math.max(0,(midA**p.a-p.Re**p.a)/powerSpan);
+   const slope=p.Hc*p.b*midA**(p.a-1)/powerSpan*Math.max(midPower,1e-30)**(p.b/p.a-1);
+   const facing=(face===0?1:-1)*eccFactor*N[2]-slope*M[2]*(Math.sin(midPhi)+p.e*Math.sin(omega));
+   shadowBoundaryNear.push(facing>=0?1:0);
+ }
+ function boundaryTip(insideA,outsideA,face,minCount){
+   const sign=face===0?1:-1;
+   let inside=insideA,outside=outsideA;
+   for(let i=0;i<32;i++){
+     const middle=(inside+outside)/2;
+     if(boundaryAngles(middle,sign*heightAt(middle)).length>=minCount)inside=middle;
+     else outside=middle;
+   }
+   return {a:inside,angles:boundaryAngles(inside,sign*heightAt(inside))};
+ }
+ // In the circular, coplanar limit every azimuth is a boundary root at
+ // H(A) = h_r A; the azimuth quartic vanishes identically there.
+ const alignedCircular=p.e<1e-10&&Math.abs(Math.abs(dot3(Ni,N))-1)<1e-10;
+ if(alignedCircular){
+   const level=a=>heightAt(a)-p.hr*a;
+   let lo=p.Re,fl=level(lo);
+   for(let j=1;j<=512;j++){
+     const hi=p.Re+(p.Ro-p.Re)*j/512,fh=level(hi);
+     if(fl*fh<=0){
+       let left=lo,right=hi,leftValue=fl;
+       for(let k=0;k<48;k++){const mid=(left+right)/2,fm=level(mid);if(leftValue*fm<=0)right=mid;else{left=mid;leftValue=fm}}
+       const root=(left+right)/2;
+       const power=(root**p.a-p.Re**p.a)/powerSpan;
+       const slope=p.Hc*p.b*root**(p.a-1)/powerSpan*Math.max(power,1e-30)**(p.b/p.a-1);
+       for(let face=0;face<2;face++)for(let k=0;k<720;k++){
+         const angle=taumax*k/720,v0=boundaryPoint(root,angle,face),v1=boundaryPoint(root,taumax*(k+1)/720,face);
+         shadowSegments.push(...v0,...v1);
+         shadowBoundaryNear.push(((face===0?1:-1)*N[2]-slope*M[2]*Math.sin(angle+Math.PI/720))>=0?1:0);
+       }
+     }
+     lo=hi;fl=fh;
+   }
+ }
+ if(!alignedCircular)for(let face=0;face<2;face++){
+   let previous=[];
+   for(let j=0;j<nr;j++){
+     const a=curveA[j],h=(face===0?1:-1)*heightAt(a);
+     const current=boundaryAngles(a,h);
+     const candidates=[];
+     for(let i=0;i<previous.length;i++)for(let k=0;k<current.length;k++){
+       const distance=Math.abs(Math.atan2(Math.sin(current[k]-previous[i]),Math.cos(current[k]-previous[i])));
+       candidates.push([distance,i,k]);
+     }
+     candidates.sort((x,y)=>x[0]-y[0]);const usedPrev=new Set(),usedCurrent=new Set();
+     for(const [distance,i,k] of candidates){
+       if(usedPrev.has(i)||usedCurrent.has(k)||distance>.7)continue;
+       usedPrev.add(i);usedCurrent.add(k);
+       appendBoundary(curveA[j-1],previous[i],a,current[k],face);
+     }
+     if(j>0&&previous.length!==current.length){
+       const disappearing=previous.length>current.length;
+       const source=disappearing?previous:current;
+       const used=disappearing?usedPrev:usedCurrent;
+       const remaining=source.filter((_,i)=>!used.has(i));
+       const tip=disappearing?boundaryTip(curveA[j-1],a,face,previous.length)
+         :boundaryTip(a,curveA[j-1],face,current.length);
+       // Roots are born or lost in pairs at a tangency. Join each pair at
+       // the limiting azimuth rather than ending both branches early.
+       while(remaining.length>=2){
+         const angle=remaining.shift();
+         let nearest=0,best=Infinity;
+         for(let k=0;k<remaining.length;k++){
+           const d=Math.abs(Math.atan2(Math.sin(remaining[k]-angle),Math.cos(remaining[k]-angle)));
+           if(d<best){best=d;nearest=k}
+         }
+         const other=remaining.splice(nearest,1)[0];
+         const center=angle+Math.atan2(Math.sin(other-angle),Math.cos(other-angle))/2;
+         const choices=tip.angles.map(phi=>[Math.abs(Math.atan2(Math.sin(phi-center),Math.cos(phi-center))),phi]).sort((x,y)=>x[0]-y[0]);
+         if(!choices.length||choices[0][0]>.7)continue;
+         const phiTip=choices.length>1&&choices[1][0]<.15
+           ?choices[0][1]+Math.atan2(Math.sin(choices[1][1]-choices[0][1]),Math.cos(choices[1][1]-choices[0][1]))/2:choices[0][1];
+         for(const phi of [angle,other]){
+           if(disappearing)appendBoundary(curveA[j-1],phi,tip.a,phiTip,face);
+           else appendBoundary(tip.a,phiTip,a,phi,face);
+         }
+       }
+     }
+     previous=current;
+   }
+ }
+ // The eccentric surface normal gives
+ // (1-e^2) N_z - H'(A) M_z [sin(phi_o)+e sin(varpi_o)] = 0.
+ // Thus each surface has at most two horizon azimuths per A.
+ function horizonAngles(a,face){
+   const power=Math.max(0,(a**p.a-p.Re**p.a)/powerSpan);
+   const slope=p.Hc*p.b*a**(p.a-1)/powerSpan*Math.max(power,1e-30)**(p.b/p.a-1);
+   const denominator=slope*M[2];
+   if(Math.abs(denominator)<1e-12)return [];
+   const sine=(face===0?1:-1)*eccFactor*N[2]/denominator-p.e*Math.sin(omega);
+   if(sine < -1||sine > 1)return [];
+   const first=Math.asin(Math.max(-1,Math.min(1,sine)));
+   return [first,Math.PI-first].map(phi=>(phi+taumax)%taumax).sort((x,y)=>x-y)
+     .filter((phi,i,array)=>i===0||phi-array[i-1]>1e-8);
+ }
+ if(Math.abs(p.io)<1e-10){
+   for(let k=0;k<720;k++){
+     const t0=taumax*k/720,t1=taumax*(k+1)/720;
+     const r0=p.Re*eccFactor/(1+p.e*Math.cos(t0-omega));
+     const r1=p.Re*eccFactor/(1+p.e*Math.cos(t1-omega));
+     horizonSegments.push(...xyz(r0,0,t0,L,M,N),...xyz(r1,0,t1,L,M,N));
+   }
+ }
+ for(let face=0;face<2;face++){
+   let previous=[];
+   for(let j=0;j<nr;j++){
+     const a=A[j],current=horizonAngles(a,face);
+     if(previous.length&&current.length){
+       const candidates=[];
+       for(let i=0;i<previous.length;i++)for(let k=0;k<current.length;k++){
+         const distance=Math.abs(Math.atan2(Math.sin(current[k]-previous[i]),Math.cos(current[k]-previous[i])));
+         if(distance<.45)candidates.push([distance,i,k]);
+       }
+       candidates.sort((x,y)=>x[0]-y[0]);const usedPrev=new Set(),usedCurrent=new Set();
+       for(const [,i,k] of candidates){
+         if(usedPrev.has(i)||usedCurrent.has(k))continue;
+         usedPrev.add(i);usedCurrent.add(k);
+         const a0=A[j-1],phi0=previous[i],phi1=current[k];
+         const r0=a0*eccFactor/(1+p.e*Math.cos(phi0-omega));
+         const r1=a*eccFactor/(1+p.e*Math.cos(phi1-omega));
+         const sign=face===0?1:-1;
+         horizonSegments.push(...xyz(r0,sign*heightAt(a0),phi0,L,M,N),...xyz(r1,sign*heightAt(a),phi1,L,M,N));
+       }
+     }
+     previous=current;
+   }
+ }
  // Match the shader's grid isolines in uv, rather than rounding mesh indices.
  function gridSegments(kind){
    const segments=[],nearSegments=[],pathOffsets=[0];
@@ -745,11 +989,11 @@ function sharedCurveGeometry(){
  // Outer: 224 signed-height rows (112 per face), 512 azimuth steps.
  // Inner: 112 radial rows, 512 azimuth steps per face.
  const renderRows=113,renderCols=513;
- const renderOuter=new Float64Array(2*renderRows*renderCols*3);
- const renderInner=new Float64Array(2*renderRows*renderCols*3);
+ const renderOuter=forExport?new Float64Array(2*renderRows*renderCols*3):null;
+ const renderInner=forExport?new Float64Array(2*renderRows*renderCols*3):null;
  const hout=p.Hc*((p.Ro**p.a-p.Re**p.a)/powerSpan)**(p.b/p.a);
  const innerPower=(p.Re/p.Rc)**p.a;
- for(let face=0;face<2;face++)for(let j=0;j<renderRows;j++)for(let k=0;k<renderCols;k++){
+ if(forExport)for(let face=0;face<2;face++)for(let j=0;j<renderRows;j++)for(let k=0;k<renderCols;k++){
    const t=j/(renderRows-1),angle=2*Math.PI*k/(renderCols-1);
    const h=hout*t**Math.max(1,p.b/p.a);
    const term=p.Rc*Math.max(h/p.Hc,0)**(1/Math.max(p.b,.0001));
@@ -767,14 +1011,14 @@ function sharedCurveGeometry(){
 }
 function makeGeometryArchive(){
  if(!Object.values(p).every(Number.isFinite)||p.Re>=p.Ro||p.Re>=p.Rc)throw Error('Check disk parameters before exporting arrays.');
- const {nr,nphi,ni,nphiInner,A,phi,Ri,phiI,outer,innerSurface,outerColor,outerBothColor,innerColor,shadow,far,near,L,M,N,Li,Mi,Ni,shadowSegments,shadowBoundaryNear,horizonSegments,outerGrid,innerGrid,renderRows,renderCols,renderOuter,renderInner}=sharedCurveGeometry();
+ const {nr,nphi,ni,nphiInner,A,phi,Ri,phiI,outer,innerSurface,outerColor,outerBothColor,innerColor,shadow,far,near,L,M,N,Li,Mi,Ni,shadowSegments,shadowBoundaryNear,horizonSegments,outerGrid,innerGrid,renderRows,renderCols,renderOuter,renderInner}=sharedCurveGeometry(true);
  const skyBoth=skySurfaceImage('both'),skyNear=skySurfaceImage('near'),skyOpaque=skySurfaceImage('opaque'),skyFar=skySurfaceImage('far-mask');
  if(skyBoth.width!==skyNear.width||skyBoth.height!==skyNear.height||skyBoth.width!==skyOpaque.width||skyBoth.height!==skyOpaque.height)throw Error('Sky view dimensions changed during export.');
  const surfaces=[{points:outer,nr,nphi,near},{points:innerSurface,nr:ni,nphi:nphiInner}];
  const depthBoth=skyDepthImage(skyBoth.width,skyBoth.height,skyBoth.auPerPixel,surfaces,false);
  // Near-only colors still use the full opaque outer surface for occlusion.
  const depthNear=skyDepthImage(skyNear.width,skyNear.height,skyNear.auPerPixel,surfaces,false);
- const metadata={format:'Disk Shadow Viewer geometry v26',units:'au',coordinates:['north','east','line_of_sight_toward_observer'],sky_image_mapping:'x=-east, y=north (up)',sky_image_shape:[skyBoth.height,skyBoth.width,4],far_side_transparency:+$('farTransparency').value,sky_au_per_pixel:skyBoth.auPerPixel,sky_pixel_center_xy:[skyBoth.width/2,skyBoth.height/2],sky_surface_owner:'0=background, 1=outer upper, 2=outer lower, 3=inner upper, 4=inner lower; frontmost surface at each sky pixel',sky_image_note:'sky_near_rgba has far transparency 1; sky_far_opaque_rgba has far transparency 0; sky_far_only_rgba is the far-only surface on white and sky_far_surface_coverage its alpha footprint; the live WebGL canvas blends far-side pixels after opaque geometry and retains alpha over a transparent canvas; NPZ RGB images are composited on white for reproducible plotting; sky_both_rgba uses the current far_side_transparency. Interpolate the first two RGB images to set transparency in Python. White-background disk-surface images without grid, boundary, horizon or star; sky_near_surface_mask and sky_both_surface_mask identify rendered surface pixels; sky_*_surface_coverage stores 2x2 subpixel coverage (uint8, 0-255), including the inner disk',sky_depth_note:'sky_near_depth_au and sky_both_depth_au contain the full occluding surface (including hidden far patches), float32 LOS depth, +LOS toward observer, -Infinity outside',face_index:['upper (+H or +h_r R_i)','lower (-H or -h_r R_i)'],sampling:'outer_surface_au is the dense analysis mesh; render_outer_mesh_au and render_inner_mesh_au use the WebGL vertex shader row/angle parameters (seam endpoint duplicated)',mask_values:'1=true, 0=false',shadow_mask:'geometric shadow on each outer surface',far_mask:'far side of local horizon on each outer surface',near_mask:'near side of local horizon on each outer surface',shadow_boundary_near_mask:'1 for a shadow boundary segment on the near side of the horizon, 0 for far side',surface_colors:'RGBA uint8 per 3D surface point, excluding grid and red/blue curves; outer_surface_both_rgba applies the same far-side white blending as Near and far view',grid_segments:'The exact 3D centerline arrays passed to drawSharedCurves for WebGL display; grid_path_offsets index the first segment of each continuous ring or spoke; [segment,endpoint,north/east/line_of_sight] in au',segments:'[segment, endpoint, north/east/line_of_sight], interpolated on the sampled surface; coordinates in au',inner_surface:'opaque schematic inner disk sampled at the same radial range as the WebGL view; displayed outer radius does not change shadow boundary',parameters:{...p},orientation_mode:$('orientationMode').value};
+ const metadata={format:'Disk Shadow Viewer geometry v26',units:'au',coordinates:['north','east','line_of_sight_toward_observer'],sky_image_mapping:'x=-east, y=north (up)',sky_image_shape:[skyBoth.height,skyBoth.width,4],far_side_transparency:+$('farTransparency').value,sky_au_per_pixel:skyBoth.auPerPixel,sky_pixel_center_xy:[skyBoth.width/2,skyBoth.height/2],sky_surface_owner:'0=background, 1=outer upper, 2=outer lower, 3=inner upper, 4=inner lower; frontmost surface at each sky pixel',sky_image_note:'sky_near_rgba has far transparency 1; sky_far_opaque_rgba has far transparency 0; sky_far_only_rgba is the far-only surface on white and sky_far_surface_coverage its alpha footprint; the live WebGL canvas blends far-side pixels after opaque geometry and retains alpha over a transparent canvas; NPZ RGB images are composited on white for reproducible plotting; sky_both_rgba uses the current far_side_transparency. Interpolate the first two RGB images to set transparency in Python. White-background disk-surface images without grid, boundary, horizon or star; sky_near_surface_mask and sky_both_surface_mask identify rendered surface pixels; sky_*_surface_coverage stores 2x2 subpixel coverage (uint8, 0-255), including the inner disk',sky_depth_note:'sky_near_depth_au and sky_both_depth_au contain the full occluding surface (including hidden far patches), float32 LOS depth, +LOS toward observer, -Infinity outside',face_index:['upper (+H or +h_r R_i)','lower (-H or -h_r R_i)'],sampling:'outer_surface_au is the dense analysis mesh; render_outer_mesh_au and render_inner_mesh_au use the WebGL vertex shader row/angle parameters (seam endpoint duplicated)',mask_values:'1=true, 0=false',shadow_mask:'geometric shadow on each outer surface',far_mask:'far side of local horizon on each outer surface',near_mask:'near side of local horizon on each outer surface',shadow_boundary_near_mask:'1 for a shadow boundary segment on the near side of the horizon, 0 for far side',surface_colors:'RGBA uint8 per 3D surface point, excluding grid and red/blue curves; outer_surface_both_rgba applies the same far-side white blending as Near and far view',grid_segments:'The exact 3D centerline arrays passed to drawSharedCurves for WebGL display; grid_path_offsets index the first segment of each continuous ring or spoke; [segment,endpoint,north/east/line_of_sight] in au',segments:'[segment, endpoint, north/east/line_of_sight] in au; shadow boundary roots solve the eccentric-ring quartic; the same adaptive 3D segments are used for the WebGL red lines and NPZ export; horizon segments use the analytic surface-normal condition',inner_surface:'opaque schematic inner disk sampled at the same radial range as the WebGL view; displayed outer radius does not change shadow boundary',parameters:{...p},orientation_mode:$('orientationMode').value};
  const entries=[];
  function array(name,data,shape){entries.push([name+'.npy',numpyFile(data,shape)])}
  array('outer_A_au',A,[nr]);array('outer_phi_rad',phi,[nphi]);array('inner_R_au',Ri,[ni]);array('inner_phi_rad',phiI,[nphiInner]);
