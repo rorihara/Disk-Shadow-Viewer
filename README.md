@@ -8,8 +8,6 @@ Adjust the inner and outer disk orientations, the outer disk's eccentricity and 
 
 Rotate the view to inspect the geometry, export a PDF figure, or save the model data as an NPZ file for further plotting in Python. Parameter movies let you see how the shadows change across a chosen range. The viewer illustrates a geometric model; it does not fit observations.
 
-<br clear="all">
-
 ## Quick start
 
 Open [disk-shadow-viewer.html](./disk-shadow-viewer.html) on GitHub, use **Download raw file** to save the HTML file, and open the downloaded file in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
