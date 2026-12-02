@@ -75,8 +75,11 @@ for side, image_name, mask_name, z in [
         grid(ax, d["inner_grid_segments_au"], d["inner_grid_path_offsets"],
              None, 1, z + 1, clips)
 if SHOW_HORIZON:
-    ax.add_collection(LineCollection(d["horizon_segments_au"][..., [1, 0]],
-                                     colors="#277bea", linewidths=1, zorder=5))
+    segments = d["horizon_segments_au"][..., [1, 0]]
+    breaks = np.flatnonzero(np.linalg.norm(segments[1:, 0] - segments[:-1, 1], axis=1) > 1e-7) + 1
+    for path in np.split(segments, breaks):
+        xy = np.vstack((path[:, 0], path[-1, 1]))
+        ax.plot(xy[:, 0], xy[:, 1], color="#277bea", lw=1, zorder=5)
 star = d["star_position_au"]
 ax.plot(star[1], star[0], "*", color="#e6b94f", markersize=8, zorder=6)
 ax.set(xlim=extent[:2], ylim=extent[2:], aspect="equal",
