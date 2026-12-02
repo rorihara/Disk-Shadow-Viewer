@@ -9,7 +9,7 @@ Adjust the inner and outer disk orientations, the outer disk's eccentricity and 
 Rotate the view to inspect the geometry, export a PDF figure, or save the model data as an NPZ file for further plotting in Python. Parameter movies let you see how the shadows change across a chosen range. The viewer illustrates a geometric model; it does not fit observations.
 
 ## Quick start
-Download [disk-shadow-viewer.html](https://github.com/user-attachments/files/35748341/disk-shadow-viewer.html) and open it in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
+Download [disk-shadow-viewer_v0_1_0.html](https://github.com/user-attachments/files/35748699/disk-shadow-viewer_v0_1_0.html) and open it in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
 
 Drag the 3D view to rotate it, scroll to zoom, and select **Reset to sky view** to return to the observer's view. **Display settings** control the radial and azimuthal grid, the red shadow boundaries, the blue horizon, basis vectors, and surface brightness. **Far-side transparency** changes the appearance of the disk beyond the local horizon; it is a display setting, not an optical-depth parameter. The **Outer disk height profile** plots the upper surface height against semimajor axis.
 
