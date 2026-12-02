@@ -115,9 +115,13 @@ Add a range for each parameter and enter **From**, **To**, and a positive **Incr
 
 The default **Target duration** is **1 second**. Large sweeps can take longer to show every combination. Use **Preview** to inspect the sequence and **Save movie** to record it. Video export needs browser support for canvas capture and MediaRecorder; the output is WebM or MP4 according to the available encoder. The viewer restores the original parameters after playback or cancellation.
 
-### NumPy
+### NumPy geometry
 
-Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures as PDFs. See [plot_example.py](./plot_example.py) for plotting examples.
+Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures as PDFs. See [sky-image-with-grid.py](./sky-image-with-grid.py) and [sky-image-with-grid-example.py](./sky-image-with-grid-example.py) for plotting examples.
+
+Example: model geometry overlaid on a synthetic observation ([PDF](./images/sky-view-example.pdf)).
+
+![Example sky-view output over a synthetic observation](./images/sky-view-example.png)
 
 ## Author and reference
 
