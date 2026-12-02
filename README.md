@@ -1,6 +1,6 @@
 <h1>
   Disk Shadow Viewer
-  <img src="./images/disk-shadow-3d.png" alt="Disk shadow 3D view" width="160" align="right">
+  <img src="./disk-shadow-3d.png" alt="Disk shadow 3D view" width="160" align="right">
   <br clear="all">
 </h1>
 
