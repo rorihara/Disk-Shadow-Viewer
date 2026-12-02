@@ -10,7 +10,7 @@ Rotate the view to inspect the geometry, export a PDF figure, or save the model 
 
 ## Quick start
 
-Open [disk-shadow-viewer.html](./disk-shadow-viewer.html) on GitHub, use **Download raw file** to save the HTML file, and open the downloaded file in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
+Open [disk-shadow-viewer.html](https://github.com/user-attachments/files/35737749/disk-shadow-viewer.html) on GitHub, use **Download raw file** to save the HTML file, and open the downloaded file in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
 
 Drag the 3D view to rotate it, scroll to zoom, and select **Reset to sky view** to return to the observer's view. **Display settings** control the radial and azimuthal grid, the red shadow boundaries, the blue horizon, basis vectors, and surface brightness. **Far-side transparency** changes the appearance of the disk beyond the local horizon; it is a display setting, not an optical-depth parameter. The **Outer disk height profile** plots the upper surface height against semimajor axis.
 
