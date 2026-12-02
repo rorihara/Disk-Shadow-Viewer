@@ -76,25 +76,29 @@ The position of a point on the outer scattering surface is
 
 ### Inner disk and shadow boundaries
 
-The inner disk is an opaque circular disk with constant aspect ratio $`h_r`$. Its upper and lower surfaces are
+The inner disk is modeled with a constant aspect ratio $`h_r`$. Following Orihara & Momose (2025), $`\mathbf{S}_{\mathrm{i}}`$ describes the surface of the shadow cone: the directions of rays from the star that graze the inner disk, extended outward. With the star and both disk centers at the origin, its upper and lower branches are
 
 ```math
-\mathbf{S}_{\mathrm{i}}(R_{\mathrm{i}},\phi_{\mathrm{i}})=
-R_{\mathrm{i}}\bigl(\cos\phi_{\mathrm{i}}\,\mathbf{l}_{\mathrm{i}}+
+\mathbf{S}_{\mathrm{i}}(r,\phi_{\mathrm{i}})=
+r\bigl(\cos\phi_{\mathrm{i}}\,\mathbf{l}_{\mathrm{i}}+
 \sin\phi_{\mathrm{i}}\,\mathbf{m}_{\mathrm{i}}\bigr)
-\pm h_rR_{\mathrm{i}}\,\mathbf{n}_{\mathrm{i}}.
+\pm h_rr\,\mathbf{n}_{\mathrm{i}}.
 ```
 
-Here $`R_{\mathrm{i}}`$ is the in-plane radius and $`\phi_{\mathrm{i}}`$ is measured from $`\mathbf{l}_{\mathrm{i}}`$ toward $`\mathbf{m}_{\mathrm{i}}`$. The half-opening angle is $`\delta=\arctan(h_r)`$.
+Here $`r>0`$ is distance along the shadow cone in the inner disk plane, not the finite radius of the disk drawn in the viewer. The angle $`\phi_{\mathrm{i}}`$ is measured from $`\mathbf{l}_{\mathrm{i}}`$ toward $`\mathbf{m}_{\mathrm{i}}`$. The half-opening angle is $`\delta=\arctan(h_r)`$. The red curves are the intersections of this cone with the outer scattering surface:
 
-Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ point from the star to the outer surface. A point lies in shadow when
+```math
+\mathbf{S}_{\mathrm{o}}-\mathbf{S}_{\mathrm{i}}=\mathbf{0}.
+```
+
+Eliminating $`r`$ and $`\phi_{\mathrm{i}}`$ gives the condition used by the viewer. Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ point from the star to the outer surface. A point lies in shadow when
 
 ```math
 \left|\mathbf{u}\cdot\mathbf{n}_{\mathrm{i}}\right|
 \le\sin\delta=\frac{h_r}{\sqrt{1+h_r^2}}.
 ```
 
-Equality gives the red shadow boundaries. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. The inner disk's outer radius, $`R_{\mathrm{i,out}}`$, is used only to set the size of the schematic disk in the 3D view. It does not enter the shadow calculation, so changing it does not move the shadow boundaries. The model treats the blocked directions as extending beyond the displayed inner disk.
+Equality gives the shadow boundary. The viewer and NPZ export use the same 3D boundary curves, calculated from the real roots of the resulting quartic equation in $`\tan(\phi_{\mathrm{o}}/2)`$ at each outer-disk semimajor axis. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. **Inner disk → Outer radius**, $`R_{\mathrm{i,out}}`$, is a display-only parameter: it sets the size of the schematic inner disk in the 3D view and is not used to calculate the shadows. The shadow cone extends outward without a finite radius in this model, so changing $`R_{\mathrm{i,out}}`$ does not move the shadow boundaries.
 
 ### Horizon and viewing regions
 
