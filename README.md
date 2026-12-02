@@ -106,7 +106,7 @@ Let $`\mathbf{N}`$ be the **local normal** to the outer scattering surface and $
 
 The local normal varies across the curved surface, whereas $`\mathbf{n}_{\mathrm{o}}`$ is the fixed normal of the outer disk midplane. Changing the outer disk orientation or height profile can move the horizon. Changing only the inner disk orientation moves the shadow boundaries while the horizon stays fixed. Rotating the interactive view displays the same model curves from another angle.
 
-The star is a point source and the shadows are geometric. The model does not calculate penumbrae or predict scattered-light intensity from a scattering phase function or optical-depth model. The geometric shadow boundaries and horizon are the intended outputs for comparison with images.
+The star is a point source and the shadows are geometric. The model does not calculate penumbrae or predict scattered-light intensity from a scattering phase function or optical-depth model.
 
 ## Exporting results
 
