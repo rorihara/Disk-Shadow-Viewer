@@ -26,7 +26,7 @@ function surfaceEquation(disk,radius,height){
 }
 const componentEquations={
  'Eccentric orbit':`<math display="block">${sub('R','o')}<mo stretchy="false">(</mo><mi>A</mi><mo>,</mo>${sub('φ','o')}<mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>A</mi><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>e</mi><mi>cos</mi><mo>(</mo>${sub('φ','o')}<mo>−</mo>${notation('w')}<mo>)</mo></mrow></mfrac></math>`,
- 'Inner disk':`${surfaceEquation('i',sub('R','i'),'<mo>±</mo>'+notation('hr')+sub('R','i'))}`,
+ 'Inner disk':`${surfaceEquation('i','<mi>r</mi>','<mo>±</mo>'+notation('hr')+'<mi>r</mi>')}<p class="equation-note">Shadow-cone surface (grazing rays extended from the star); r is not the schematic disk radius. The red curve is its intersection with the outer surface (<math><msub><mi mathvariant="normal" style="font-weight:700;font-style:normal">S</mi><mi mathvariant="normal">o</mi></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:700;font-style:normal">S</mi><mi mathvariant="normal">i</mi></msub><mo>=</mo><mn>0</mn></math>).</p>`,
  'Outer disk':`${surfaceEquation('o',sub('R','o')+'<mo>(</mo><mi>A</mi><mo>,</mo>'+sub('φ','o')+'<mo>)</mo>','<mo>+</mo><mi>H</mi>')}`,
  'Height profile':`<math display="block"><mi>H</mi><mo>=</mo><mo>±</mo>${notation('Hc')}<msup><mrow><mo>[</mo><mfrac><mrow><msup><mi>A</mi><mi>α</mi></msup><mo>−</mo><msup>${notation('Re')}<mi>α</mi></msup></mrow><mrow><msup>${notation('Rc')}<mi>α</mi></msup><mo>−</mo><msup>${notation('Re')}<mi>α</mi></msup></mrow></mfrac><mo>]</mo></mrow><mrow><mi>β</mi><mo>/</mo><mi>α</mi></mrow></msup></math>`
 };
