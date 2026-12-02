@@ -132,4 +132,4 @@ Use **Save NPZ** to export the model data for Python. You can use it to prepare 
 
 Created by **Ryuta Orihara** (orihara.r.2163@m.isct.ac.jp, roriharaiba@gmail.com).
 
-Orihara, R. & Momose, M. (2025). [Shadow-Based Framework for Estimating Transition Disk Geometries](https://arxiv.org/abs/2505.06044).
+Orihara, R. & Momose, M. (2025). [Shadow-Based Framework for Estimating Transition Disk Geometries]([https://arxiv.org/abs/2505.06044](https://scixplorer.org/abs/2025ApJ...986..215O/abstract)).
