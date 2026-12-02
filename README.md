@@ -37,13 +37,13 @@ At $`\gamma=0^\circ`$, the rotation axis is $`\mathbf{l}_{\mathrm{o}}`$, and inc
 
 ### Outer disk scattering surface
 
-The outer disk is built from elliptical rings sharing a focus at the star. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Semimajor axis $`A`$ selects a ring. Its in-plane distance from the star at azimuth $`\phi_{\mathrm{o}}`$ is
+The outer disk is built from elliptical rings sharing a focus at the star. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Semimajor axis $`A`$ selects a ring. Its in-plane distance from the star at azimuth $`\phi_{\mathrm{o}}`$ is $`R_{\mathrm{o}}`$:
 
 ```math
-r(A,\phi_{\mathrm{o}})=\frac{A(1-e^2)}{1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})}.
+R_{\mathrm{o}}(A,\phi_{\mathrm{o}})=\frac{A(1-e^2)}{1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})}.
 ```
 
-This distance is $`A(1-e)`$ at periapsis and $`A(1+e)`$ at apoapsis. When $`e=0`$, the rings are circular and $`\varpi_{\mathrm{o}}`$ has no effect. Both $`\varpi_{\mathrm{o}}`$ and $`\gamma`$ use the outer disk's line of nodes as their zero direction.
+Here $`R_{\mathrm{o}}(A,\phi_{\mathrm{o}})`$ is a point's in-plane radius, while $`R_{\mathrm{out}}`$ is the outermost ring's semimajor axis. The distance is $`A(1-e)`$ at periapsis and $`A(1+e)`$ at apoapsis. When $`e=0`$, the rings are circular and $`\varpi_{\mathrm{o}}`$ has no effect. Both $`\varpi_{\mathrm{o}}`$ and $`\gamma`$ use the outer disk's line of nodes as their zero direction.
 
 The upper and lower scattering-surface heights depend on the **semimajor axis** of each ring:
 
@@ -61,13 +61,13 @@ H(A)=\pm H_{\mathrm{c}}\left(\frac{A^\alpha-R_{\mathrm{e}}^\alpha}{R_{\mathrm{c}
 The position of a point on the outer scattering surface is
 
 ```math
-\mathbf{S}_{\mathrm{o}}=r(A,\phi_{\mathrm{o}})
+\mathbf{S}_{\mathrm{o}}=R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
 \bigl(\cos\phi_{\mathrm{o}}\,\mathbf{l}_{\mathrm{o}}+
 \sin\phi_{\mathrm{o}}\,\mathbf{m}_{\mathrm{o}}\bigr)
 +H(A)\,\mathbf{n}_{\mathrm{o}}.
 ```
 
-**Outer disk height profile** shows the upper branch of $`H(A)`$. Changing $`e`$ alone leaves that profile unchanged but changes $`r`$ around each ring. A fixed height can therefore subtend different angles at the star and alter the projected shadows.
+**Outer disk height profile** shows the upper branch of $`H(A)`$. Changing $`e`$ alone leaves that profile unchanged but changes $`R_{\mathrm{o}}`$ around each ring. A fixed height can therefore subtend different angles at the star and alter the projected shadows.
 
 ### Inner disk and shadow boundaries
 
@@ -89,7 +89,7 @@ Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ p
 \le\sin\delta=\frac{h_r}{\sqrt{1+h_r^2}}.
 ```
 
-Equality gives the red shadow boundaries. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. **Inner disk → Outer radius** controls only the schematic disk drawn in the 3D view. At fixed $`h_r`$, changing that displayed radius does not move the shadow boundaries.
+Equality gives the red shadow boundaries. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. **Inner disk → Outer radius**, $`R_{\mathrm{i,out}}`$, controls only the schematic disk drawn in the 3D view. At fixed $`h_r`$, changing that displayed radius does not move the shadow boundaries.
 
 ### Horizon and viewing regions
 
@@ -115,24 +115,9 @@ Add a range for each parameter and enter **From**, **To**, and a positive **Incr
 
 The default **Target duration** is **1 second**. Large sweeps can take longer to show every combination. Use **Preview** to inspect the sequence and **Save movie** to record it. Video export needs browser support for canvas capture and MediaRecorder; the output is WebM or MP4 according to the available encoder. The viewer restores the original parameters after playback or cancellation.
 
-### NumPy geometry and sky-view images
+### NumPy geometry
 
-**Save NPZ** exports surface coordinates and colors, shadow and horizon geometry, grid and boundary curves, projected sky-view images, coverage masks, and metadata. The 3D coordinates use the order **(north, east, line of sight toward the observer)** in au. The sky images have north up and east left. `metadata_json_utf8` records the parameters, image scale, and array descriptions. The uncompressed archive can be large.
-
-For optional plotting in Python, export a fresh NPZ from this version of the HTML viewer (geometry format v26), place it beside [sky-image-with-grid.py](./sky-image-with-grid.py), name it `disk-shadow-geometry.npz`, and run:
-
-```bash
-python -m pip install numpy scipy matplotlib
-python sky-image-with-grid.py
-```
-
-The script saves `disk-shadow.png` and `disk-shadow.pdf`. It uses the projected surface images as 2D arrays and the exported 3D curves for grid and boundary overlays. The background is transparent by default. To display an observation beneath the model, replace `BACKGROUND_IMAGE = None` in the script with, for example:
-
-```python
-BACKGROUND_IMAGE = plt.imread("observation.png")
-```
-
-Place `observation.png` beside the script. Its pixel scale and field of view must match the NPZ sky image; orient it with north up and east left. [sky-image-with-grid-example.py](./sky-image-with-grid-example.py) and [synthetic-observation.png](./synthetic-observation.png) provide a demonstration with a synthetic image. The example image can be regenerated with [make-test-observation.py](./make-test-observation.py), which also requires Pillow.
+Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures. See [sky-image-with-grid.py](./sky-image-with-grid.py) and [sky-image-with-grid-example.py](./sky-image-with-grid-example.py) for plotting examples.
 
 ## Author and reference
 
