@@ -1,8 +1,8 @@
-# Disk Shadow Viewer
+<img src="./images/disk-shadow-3d.png" alt="Disk shadow 3D view" width="160" align="right">
 
-<p align="right">
-  <img src="./disk-shadow-3d.png"  width="300">
-</p>
+<br clear="all">
+
+# Disk Shadow Viewer
 
 A browser-based viewer for shadows cast by a misaligned inner disk onto an outer disk. Adjust the disk geometry to preview the shadow boundaries and horizon from different viewing angles. The viewer evaluates a geometric model; it does not fit observations.
 
