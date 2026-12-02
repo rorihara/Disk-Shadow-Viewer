@@ -1,6 +1,6 @@
 # Disk Shadow Viewer
 
-<img src="./disk-shadow-3d.png" alt="Disk shadow 3D view" width="200" align="right">
+<img src="./disk-shadow-3d.png" alt="Disk shadow 3D view" width="250" align="right">
 
 **Shadows cast by a misaligned inner disk**
 
