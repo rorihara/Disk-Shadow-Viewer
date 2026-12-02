@@ -94,7 +94,7 @@ Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ p
 \le\sin\delta=\frac{h_r}{\sqrt{1+h_r^2}}.
 ```
 
-Equality gives the red shadow boundaries. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. **Inner disk → Outer radius**, $`R_{\mathrm{i,out}}`$, controls only the schematic disk drawn in the 3D view. At fixed $`h_r`$, changing that displayed radius does not move the shadow boundaries.
+Equality gives the red shadow boundaries. The inner disk orientation controls the direction of the shadow band; $`h_r`$ controls its angular width. **Inner disk → Outer radius**, $`R_{\mathrm{i,out}}`$, is a display-only parameter: it sets the size of the schematic inner disk in the 3D view and is not used to calculate the shadows. The shadow calculation uses the directions blocked by the inner disk without imposing a finite outer radius. Changing $`R_{\mathrm{i,out}}`$ therefore does not move the shadow boundaries.
 
 ### Horizon and viewing regions
 
