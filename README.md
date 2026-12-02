@@ -76,7 +76,7 @@ The position of a point on the outer scattering surface is
 
 ### Inner disk and shadow boundaries
 
-The inner disk is modeled with a constant aspect ratio $`h_r`$. Following Orihara & Momose (2025), $`\mathbf{S}_{\mathrm{i}}`$ describes the surface of the shadow cone: the directions of rays from the star that graze the inner disk, extended outward. With the star and both disk centers at the origin, its upper and lower branches are
+The inner disk is centered on the star and modeled with a constant aspect ratio $`h_r`$. Following Orihara & Momose (2025), $`\mathbf{S}_{\mathrm{i}}`$ describes the surface of the shadow cone: the directions of rays from the star that graze the inner disk, extended outward. The cone's two branches are
 
 ```math
 \mathbf{S}_{\mathrm{i}}(r,\phi_{\mathrm{i}})=
@@ -91,7 +91,7 @@ Here $`r>0`$ is distance along the shadow cone in the inner disk plane, not the 
 \mathbf{S}_{\mathrm{o}}-\mathbf{S}_{\mathrm{i}}=\mathbf{0}.
 ```
 
-Eliminating $`r`$ and $`\phi_{\mathrm{i}}`$ gives the condition used by the viewer. Let $`\mathbf{u}=\mathbf{S}_{\mathrm{o}}/\lVert\mathbf{S}_{\mathrm{o}}\rVert`$ point from the star to the outer surface. A point lies in shadow when
+For the axisymmetric inner-disk model with height $`h_r r`$, the shadow boundary can equivalently be found without explicitly solving for $`r`$ and $`\phi_{\mathrm{i}}`$. Let $`\mathbf{u}=\mathbf{S}{\mathrm{o}}/\lVert\mathbf{S}{\mathrm{o}}\rVert`$ point from the star to the outer surface. The viewer marks a point as shadowed when
 
 ```math
 \left|\mathbf{u}\cdot\mathbf{n}_{\mathrm{i}}\right|
