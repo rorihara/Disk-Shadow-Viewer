@@ -117,7 +117,7 @@ The default **Target duration** is **1 second**. Large sweeps can take longer to
 
 ### NumPy geometry
 
-Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures. See [sky-image-with-grid.py](./sky-image-with-grid.py) and [sky-image-with-grid-example.py](./sky-image-with-grid-example.py) for plotting examples.
+Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures as PDFs. See [sky-image-with-grid.py](./sky-image-with-grid.py) and [sky-image-with-grid-example.py](./sky-image-with-grid-example.py) for plotting examples.
 
 ## Author and reference
 

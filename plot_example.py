@@ -1,4 +1,3 @@
-"""Sky view: surface images and 3D grid curves in layer order."""
 import json
 import numpy as np
 import matplotlib.pyplot as plt
@@ -83,6 +82,5 @@ ax.plot(star[1], star[0], "*", color="#e6b94f", markersize=8, zorder=6)
 ax.set(xlim=extent[:2], ylim=extent[2:], aspect="equal",
        xlabel="East offset (au)", ylabel="North offset (au)")
 fig.tight_layout()
-fig.savefig("disk-shadow.png", dpi=200, transparent=True)
 fig.savefig("disk-shadow.pdf", dpi=200, transparent=True)
 plt.show()
