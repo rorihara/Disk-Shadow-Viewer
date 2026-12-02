@@ -4,7 +4,9 @@
 
 **Shadows cast by a misaligned inner disk**
 
-Adjust the disk geometry to preview shadow boundaries and the horizon from different viewing angles. This viewer explores a geometric model; it does not fit observations.
+Adjust the inner and outer disk orientations, the outer disk's eccentricity and height profile, and the inner disk's thickness. The 3D view shows the resulting shadow boundaries and horizon as you change each parameter.
+
+Rotate the view to inspect the geometry, export a PDF figure, or save the model data as an NPZ file for further plotting in Python. Parameter movies let you see how the shadows change across a chosen range. The viewer illustrates a geometric model; it does not fit observations.
 
 <br clear="all">
 
