@@ -2,6 +2,8 @@
 
 A browser-based viewer for shadows cast by a misaligned inner disk onto an outer disk. Adjust the disk geometry to preview the shadow boundaries and horizon from different viewing angles. The viewer evaluates a geometric model; it does not fit observations.
 
+![3D plot of disk shadows and horizon exported from the HTML viewer](./images/disk-shadow-3d.png)
+
 ## Quick start
 
 Open [disk-shadow-viewer.html](./disk-shadow-viewer.html) on GitHub, use **Download raw file** to save the HTML file, and open the downloaded file in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
@@ -115,11 +117,9 @@ Add a range for each parameter and enter **From**, **To**, and a positive **Incr
 
 The default **Target duration** is **1 second**. Large sweeps can take longer to show every combination. Use **Preview** to inspect the sequence and **Save movie** to record it. Video export needs browser support for canvas capture and MediaRecorder; the output is WebM or MP4 according to the available encoder. The viewer restores the original parameters after playback or cancellation.
 
-### NumPy geometry
+### NumPy
 
 Use **Save NPZ** to export the model data for Python. You can use it to prepare your own publication figures as PDFs. See [plot_example.py](./plot_example.py) for plotting examples.
-
-![Example sky-view output over a synthetic observation](./disk-shadow-3d.pdf)
 
 ## Author and reference
 
