@@ -4,7 +4,7 @@
 
 **Shadows cast by a misaligned inner disk**
 
-Adjust the inner and outer disk orientations, the outer disk's eccentricity and height profile, and the inner disk's thickness. The 3D view shows the resulting shadow boundaries and horizon as you change each parameter.
+Adjust the disk orientations, the outer disk's ring geometry and height profile, and the inner disk's thickness. The outer disk can use eccentric rings with the star at a focus or circular rings whose center is shifted from the star. The 3D view shows the resulting shadow boundaries and horizon as you change each parameter.
 
 Rotate the view to inspect the geometry, export a PDF figure, or save the model data as an NPZ file for further plotting in Python. Parameter movies let you see how the shadows change across a chosen range. The viewer illustrates a geometric model; it does not fit observations.
 
@@ -14,6 +14,8 @@ Download [disk-shadow-viewer-v0_2_2.html](https://github.com/user-attachments/fi
 Drag the 3D view to rotate it, scroll to zoom, and select **Reset to sky view** to return to the observer's view. **Display settings** control the radial and azimuthal grid, the red shadow boundaries, the blue horizon, basis vectors, and surface brightness. **Far-side transparency** changes the appearance of the disk beyond the local horizon; it is a display setting, not an optical-depth parameter. The **Outer disk height profile** plots the upper surface height against semimajor axis.
 
 The inner disk orientation can be specified either by its inclination and position angle (**Sky orientation**) or by its misalignment and rotation-axis angles relative to the outer disk (**Relative to outer disk**). **Reset to defaults** restores the initial parameter values.
+
+In the **Outer disk** settings, **Ring geometry** offers **Eccentric rings · star at focus** and **Circular rings · shifted center**. In the latter mode, set the center offset toward celestial north and east; the viewer determines its line-of-sight component so that the star lies in the outer disk midplane.
 
 ## Model
 
@@ -42,13 +44,15 @@ At $`\gamma=0^\circ`$, the rotation axis is $`\mathbf{l}_{\mathrm{o}}`$, and inc
 
 ### Outer disk scattering surface
 
-The outer disk is built from elliptical rings sharing a focus at the star. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Semimajor axis $`A`$ selects a ring. Its in-plane distance from the star at azimuth $`\phi_{\mathrm{o}}`$ is $`R_{\mathrm{o}}`$:
+The viewer provides two outer-disk ring geometries. In **Eccentric rings · star at focus** mode, the elliptical rings share a focus at the star. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Semimajor axis $`A`$ selects a ring. Its in-plane distance from the star at azimuth $`\phi_{\mathrm{o}}`$ is $`R_{\mathrm{o}}`$:
 
 ```math
 R_{\mathrm{o}}(A,\phi_{\mathrm{o}})=\frac{A(1-e^2)}{1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})}.
 ```
 
-Here $`R_{\mathrm{o}}(A,\phi_{\mathrm{o}})`$ is a point's in-plane radius, while $`R_{\mathrm{out}}`$ is the outermost ring's semimajor axis. The distance is $`A(1-e)`$ at periapsis and $`A(1+e)`$ at apoapsis. When $`e=0`$, the rings are circular and $`\varpi_{\mathrm{o}}`$ has no effect. Both $`\varpi_{\mathrm{o}}`$ and $`\gamma`$ use the outer disk's line of nodes as their zero direction.
+Here $`R_{\mathrm{o}}(A,\phi_{\mathrm{o}})`$ is a point's in-plane distance from the star, while $`R_{\mathrm{out}}`$ labels the outermost ring. The distance is $`A(1-e)`$ at periapsis and $`A(1+e)`$ at apoapsis. When $`e=0`$, the rings are circular and $`\varpi_{\mathrm{o}}`$ has no effect. Both $`\varpi_{\mathrm{o}}`$ and $`\gamma`$ use the outer disk's line of nodes as their zero direction.
+
+In **Circular rings · shifted center** mode, each ring has $`R_{\mathrm{o}}=A`$ measured from a common geometric center $`\mathbf{c}_{\mathrm{o}}`$. The star remains at the origin. The center's north and east coordinates are adjustable; the line-of-sight coordinate is fixed by $`\mathbf{c}_{\mathrm{o}}\cdot\mathbf{n}_{\mathrm{o}}=0`$, keeping the star in the outer disk midplane. This centered-circle-plus-offset construction is the outer-disk geometry used by **Orihara & Momose (2025)**. The eccentric rings above are an extension in this viewer.
 
 The upper and lower scattering-surface heights depend on the **semimajor axis** of each ring:
 
@@ -59,7 +63,7 @@ H(A)=\pm H_{\mathrm{c}}\left(\frac{A^\alpha-R_{\mathrm{e}}^\alpha}{R_{\mathrm{c}
 
 | Parameters | Meaning |
 | --- | --- |
-| $`R_{\mathrm{e}},R_{\mathrm{out}}`$ | Inner and outer semimajor axes. The two surfaces meet at $`H=0`$ along the inner rim. |
+| $`R_{\mathrm{e}},R_{\mathrm{out}}`$ | Inner and outer ring labels: semimajor axes in eccentric mode, radii in circular mode. The two surfaces meet at $`H=0`$ along the inner rim. |
 | $`R_{\mathrm{c}},H_{\mathrm{c}}`$ | Reference point of the height profile, with $`\lvert H(R_{\mathrm{c}})\rvert=H_{\mathrm{c}}`$. |
 | $`\alpha,\beta`$ | Shape exponents. Near the inner rim, $`\lvert H\rvert\propto(A-R_{\mathrm{e}})^{\beta/\alpha}`$. For $`A\gg R_{\mathrm{e}}`$, the profile approaches $`\lvert H\rvert\propto A^\beta`$. |
 
@@ -69,10 +73,10 @@ The position of a point on the outer scattering surface is
 \mathbf{S}_{\mathrm{o}}=R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
 \bigl(\cos\phi_{\mathrm{o}}\,\mathbf{l}_{\mathrm{o}}+
 \sin\phi_{\mathrm{o}}\,\mathbf{m}_{\mathrm{o}}\bigr)
-+H(A)\,\mathbf{n}_{\mathrm{o}}.
++H(A)\,\mathbf{n}_{\mathrm{o}}+\mathbf{c}_{\mathrm{o}}.
 ```
 
-**Outer disk height profile** shows the upper branch of $`H(A)`$. Changing $`e`$ alone leaves that profile unchanged but changes $`R_{\mathrm{o}}`$ around each ring. A fixed height can therefore subtend different angles at the star and alter the projected shadows.
+In eccentric mode $`\mathbf{c}_{\mathrm{o}}=\mathbf{0}`$; in circular offset mode $`R_{\mathrm{o}}=A`$. **Outer disk height profile** shows the upper branch of $`H(A)`$. Changing $`e`$ in eccentric mode leaves that profile unchanged but changes $`R_{\mathrm{o}}`$ around each ring. A fixed height can therefore subtend different angles at the star and alter the projected shadows.
 
 ### Inner disk and shadow boundaries
 
