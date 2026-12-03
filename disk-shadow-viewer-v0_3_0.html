@@ -1,0 +1,1331 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disk Shadow Viewer — Shadows cast by a misaligned inner disk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191e;color:#ebf1ef;font:15px system-ui,sans-serif}header,main{max-width:1500px;margin:auto}header{padding:24px 4%;border-bottom:1px solid #35434a;display:flex;align-items:baseline;gap:18px}h1{font-size:25px;margin:0}small,p,summary{color:#adbdc1}main{padding:22px 4%;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px}.panel,aside{border:1px solid #35434a;border-radius:14px;overflow:hidden;background:#172229}.bar,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:13px 16px}.bar b{margin-right:auto}button,select,input[type=number]{color:inherit;background:#233138;border:1px solid #43545b;border-radius:6px;padding:5px 8px}button,summary,select{cursor:pointer}button:hover{background:#354952}canvas{width:100%;height:clamp(350px,60vh,720px);display:block;touch-action:none;cursor:grab;background:#0c141a}.stage{position:relative}.info,.scale{position:absolute;pointer-events:none;color:#c2d1d4;font:12px monospace}.info{left:18px;top:16px}.scale{bottom:16px;left:18px;border-bottom:2px solid;text-align:center}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}.note{line-height:1.8;padding:0 8px}aside{padding:16px}h2{font-size:16px;margin:0}h3{font-size:14px;color:#a3d7cc;border-top:1px solid #35434a;padding-top:15px}aside h4{font-size:13px;font-weight:600;color:#505050;margin:19px 0 8px}aside h4::before{content:"•";display:inline-block;margin-right:7px;color:#737373}.equations.subgroup{margin-left:14px}.control.subgroup{margin-left:14px}.control{display:grid;grid-template-columns:1fr 72px;gap:3px 8px;margin:9px 0}.control input[type=range]{grid-column:1/-1;width:100%;accent-color:#86cec0}.control label{align-self:center}.control.orientation-parameter{margin-left:14px}.control.auxiliary{background:#e3e6e7;border-radius:7px;padding:9px 10px;margin:9px 0}.control.auxiliary::after{content:"3D view only · no effect on shadows";grid-column:1/-1;color:#60686a;font-size:11px}.control.auxiliary label{color:#454e50}.control.auxiliary.orientation-parameter{margin-left:14px}.control input[type=number]{width:100%;font:13px monospace}footer{font-size:13px}#err{color:#ffbb92}details{margin:14px 0}.layout{min-width:0}@media(max-width:800px){main{grid-template-columns:1fr}header{flex-wrap:wrap}canvas{height:48vh}}
+.disk-tabs{display:flex;gap:6px;position:sticky;top:0;z-index:2;background:#eeeeee;padding:8px 0;margin:6px 0}.disk-tabs button{flex:1;font:inherit;font-size:13px}.disk-tabs button[aria-selected="true"]{background:#d5dadd;border-color:#818b90;font-weight:700}.disk-panel[hidden],[hidden]{display:none!important}aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto}@media(max-width:800px){aside{position:static;max-height:none;overflow:visible}}body.light{background:#fff;color:#303030;accent-color:#737373}body.light header,body.light aside,body.light .panel,body.light h3{border-color:#cccccc}body.light aside,body.light .panel{background:#eeeeee}body.light canvas{background:white}body.light small,body.light p,body.light summary,body.light .info,body.light .scale{color:#505050}body.light h3{color:#484848}body.light button,body.light select,body.light input[type=number]{background:#fafafa;border-color:#b5b5b5}body.light #err{color:#a53921}.settings{padding:0 16px}.settings label{display:inline-flex;align-items:center;gap:6px;margin:8px 12px 4px 0}body.light .control input[type=range]{accent-color:#737373}body.light button:hover{background:#e2e2e2}#compass{display:block;overflow:visible}#compass text{font:bold 13px system-ui;fill:currentColor;paint-order:stroke;stroke:#10191e;stroke-width:3px}body.light #compass text{stroke:white}#profile{background:#fff;color:#303030}.control math{font-family:math,"STIX Two Math",serif;font-size:1.08em}.equations{margin:.6em 0 1em;font-size:13px;line-height:1.5}.equations math[display=block]{margin:.75em 0;font-size:1.12em}.surface-line{overflow-x:auto}.equations .surface-line math{width:max-content;margin:.6em auto;white-space:nowrap;font-size:1.05em}#outerSurfaceEquation .surface-line,#innerSurfaceEquation .surface-line{overflow:hidden}#settings-heading{font-size:12px;font-weight:400;line-height:1.4;color:#626262}.settings-row{display:flex;flex-wrap:wrap;align-items:center}.plot-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;color:#484848;font-size:13px;border-top:1px solid #ccc}.credits{display:block;max-width:1500px;margin:auto;padding:14px 4% 24px;border-top:1px solid #ccc;color:#505050;line-height:1.6}.credits a{color:inherit}.movie input{width:5.5em}.movie input[type=checkbox]{width:auto}.movie .settings-row{gap:5px}.movie summary{cursor:pointer}.loop-level{font-size:12px;color:#505050;margin-right:6px}.far-transparency{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}.far-transparency input{width:96px}.far-transparency output{min-width:2.6em;font:12px monospace}</style><body class="light"><header><div><h1>Disk Shadow Viewer <span style="font-size:12px;font-weight:400;color:#737373;vertical-align:middle">v0.3.0</span></h1><small>Shadows cast by a misaligned inner disk</small></div></header><main><section class="layout"><div class="panel"><div class="bar"><b>Scattering surface and shadows</b><button id="sky">Reset to sky view</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">＋</button><label class="far-transparency">Far-side transparency <input type="range" id="farTransparency" min="0" max="1" step="0.05" value="0.55" aria-label="Far-side transparency"><output id="farTransparencyValue" for="farTransparency">0.55</output></label></div><section class="settings" aria-labelledby="settings-heading"><h2 id="settings-heading">Display settings</h2><div class="settings-row"><label><input type="checkbox" id="gridOn" checked>Show grid</label><label>Radial divisions<input id="rings" type="number" min="1" max="100" step="1" value="3" style="width:5em"></label><label>Azimuth spacing (°)<input id="angleStep" type="number" min="1" max="360" step="1" value="30" style="width:5em"></label></div><div class="settings-row"><label><input type="checkbox" id="edge" checked>Shadow boundary (red)</label><label><input type="checkbox" id="horizon" checked>Horizon (blue)</label></div><div class="settings-row"><label><input type="checkbox" id="outerBasis">Outer disk basis</label><label><input type="checkbox" id="innerBasis">Inner disk basis</label></div><div class="settings-row"><label for="litOuter">Outer disk brightness<input type="range" id="litOuter" min="0" max="100" value="4" style="width:72px"><output id="litOuterValue" for="litOuter">4%</output></label><label for="litInner">Inner disk brightness<input type="range" id="litInner" min="0" max="100" value="66" style="width:72px"><output id="litInnerValue" for="litInner">66%</output></label></div></section><details class="settings movie"><summary>Parameter movie</summary><p>Nested loops: the last row changes fastest. Enter a positive increment. Both endpoints are included.</p><div id="ranges"></div><div class="settings-row"><button id="addRange">Add range</button><label>Target duration (s)<input type="number" required min="1" max="60" step="0.1" value="1" id="movieDuration"></label><label>Animation center (circular rings only) <select id="movieCenter"><option value="inner">Inner disk / star</option><option value="outer">Outer disk center</option></select></label></div><div class="settings-row"><button id="moviePreview">Preview</button><button id="movieSave">Save movie</button><button id="movieStop" disabled>Cancel</button><span role="status" id="movieStatus"></span></div></details><div class="plot-tools"><span>Drag to rotate · Scroll to zoom</span><span><select id="pdfScope" aria-label="PDF contents"><option value="all">Full report</option><option value="plot">3D plot only</option></select> <button id="savePdf">Save PDF</button> <button id="saveNpz" title="Surface coordinates, shadow masks and boundary curves for NumPy">Save NPZ</button></span></div><div class="stage"><canvas id="view" aria-label="3D view of shadows on the outer disk"></canvas><svg id="basisOverlay" aria-label="Projected disk basis vectors" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg><div class="info"><span id="orientation"></span><svg id="compass" viewBox="0 0 104 104" width="104" height="104" role="img" aria-label="Projected celestial north and east"></svg></div><span class="scale" id="scale"></span></div><footer><span><i class="key" id="litKey" style="background:linear-gradient(90deg,#fafafa,#bababa,#0a0a0a)"></i>Illuminated surface</span><span><i class="key" id="shadeKey" style="background:#050505"></i>Shadow</span><span><i class="key" id="innerLitKey" style="background:linear-gradient(90deg,#fafafa,#a8a8a8)"></i>Inner disk (schematic)</span><span><i class="key" style="height:3px;vertical-align:middle;background:#ff211f"></i>Shadow boundary</span><span id="horizonKey"><i class="key" style="height:3px;vertical-align:middle;background:#277bea"></i>Horizon (line-of-sight tangency)</span><span>✦ Star</span></footer></div><p id="err" role="alert"></p><section class="panel"><div class="bar"><b>Outer disk height profile</b></div><svg id="profile" viewBox="0 0 650 224" role="img" aria-label="Upper scattering surface height versus semimajor axis" style="width:100%;display:block;font:13px system-ui"></svg></section></section><aside><div class="bar" style="padding:0"><h2>Disk parameters</h2><button id="reset">Reset to defaults</button></div><div class="disk-tabs" role="tablist" aria-label="Disk parameters"><button type="button" id="outerTab" role="tab" aria-controls="outerPanel" aria-selected="true" tabindex="0">Outer disk</button><button type="button" id="innerTab" role="tab" aria-controls="innerPanel" aria-selected="false" tabindex="-1">Inner disk</button></div><div id="controls"><section id="outerPanel" class="disk-panel" role="tabpanel" aria-labelledby="outerTab"></section><section id="innerPanel" class="disk-panel" role="tabpanel" aria-labelledby="innerTab" hidden></section></div></aside></main><footer class="credits" aria-label="Creator and reference"><div>Created by Ryuta Orihara</div><div>Reference · Orihara &amp; Momose (2025), <a href="https://scixplorer.org/abs/2025ApJ...986..215O/abstract" target="_blank" rel="noopener noreferrer"><cite>Shadow-Based Framework for Estimating Transition Disk Geometries</cite></a>.</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rad=Math.PI/180;
+const groups={'Outer disk':[['io','Inclination iₒ (°)',-90,90,1,30],['po','Position angle PAₒ (°)',0,360,1,270],['e','Eccentricity e',0,.85,.01,0],['w','Periapsis angle ϖ (°)',-180,180,1,0],['coN','North offset coN (au)',-10,10,.1,0],['coE','East offset coE (au)',-10,10,.1,0],['Re','Inner semimajor axis Re (au)',1,500,.1,16.8],['Ro','Outer semimajor axis Rout (au)',2,800,1,25],['Rc','Reference semimajor axis Rc (au)',2,800,1,25],['Hc','Reference height Hc (au)',1,300,.1,6.6],['a','Shape exponent α',2,30,.1,4],['b','Shape exponent β',1,2,.1,1]],'Inner disk':[['ii','Inclination iᵢ (°)',-90,90,.01,50.5],['pi','Position angle PAᵢ (°)',0,360,.01,88],['delta','Misalignment angle Δ (°)',0,90,.01,90],['gamma','Axis angle from lₒ γ (°)',0,360,.01,120],['hr','Aspect ratio hr',0,.6,.005,0.17],['Ri','Outer radius Ri (au)',.01,800,.01,4.45]]};
+const sub=(base,index,roman=false)=>'<msub><mi'+(roman?' mathvariant="normal"':'')+'>'+base+'</mi><mi mathvariant="normal">'+index+'</mi></msub>';
+const symbols={
+ delta:['Δ','<mi>Δ</mi>'],gamma:['γ','<mi>γ</mi>'],
+ Ri:['Ri',sub('R','i,out')],coN:['coN','<msub><mi>c</mi><mrow><mi mathvariant="normal">o</mi><mo>,</mo><mi mathvariant="normal">N</mi></mrow></msub>'],coE:['coE','<msub><mi>c</mi><mrow><mi mathvariant="normal">o</mi><mo>,</mo><mi mathvariant="normal">E</mi></mrow></msub>'],e:['e','<mi>e</mi>'],w:['ϖ',sub('ϖ','o')],
+ ii:['iᵢ',sub('i','i')],pi:['PAᵢ',sub('PA','i',true)],hr:['hr','<msub><mi>h</mi><mi mathvariant="italic">r</mi></msub>'],
+ io:['iₒ',sub('i','o')],po:['PAₒ',sub('PA','o',true)],
+ Re:['Re',sub('R','e')],Ro:['Rout',sub('R','out')],Rc:['Rc',sub('R','c')],Hc:['Hc',sub('H','c')],
+ a:['α','<mi>α</mi>'],b:['β','<mi>β</mi>']
+};
+
+const notation=key=>symbols[key][1];
+const centerSymbol='<msub><mi mathvariant="normal" style="font-weight:700;font-style:normal">c</mi><mi mathvariant="normal">o</mi></msub>';
+function surfaceEquation(disk,radius,height){
+ const vector=(name,unit=false)=>{
+   const symbol='<mi mathvariant="normal" style="font-weight:700;font-style:normal">'+name+'</mi>';
+   return '<msub>'+(unit?'<mover accent="true">'+symbol+'<mo>^</mo></mover>':symbol)+'<mi mathvariant="normal">'+disk+'</mi></msub>';
+ };
+ return `<div class="surface-line"><math display="block"><mrow>${vector('S')}<mo>=</mo>${radius}<mo>(</mo><mi>cos</mi>${sub('φ',disk)}${vector('l',true)}<mo>+</mo><mi>sin</mi>${sub('φ',disk)}${vector('m',true)}<mo>)</mo>${height}${vector('n',true)}${disk==='o'?'<mo>+</mo>'+centerSymbol:''}</mrow></math></div>`;
+}
+const componentEquations={
+ 'Eccentric orbit':`<math display="block">${sub('R','o')}<mo stretchy="false">(</mo><mi>A</mi><mo>,</mo>${sub('φ','o')}<mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>A</mi><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>e</mi><mi>cos</mi><mo>(</mo>${sub('φ','o')}<mo>−</mo>${notation('w')}<mo>)</mo></mrow></mfrac></math>`,
+ 'Inner disk':`${surfaceEquation('i','<mi>r</mi>','<mo>±</mo>'+notation('hr')+'<mi>r</mi>')}<p class="equation-note">Shadow-cone surface (grazing rays extended from the star); r is not the schematic disk radius. The red curve is its intersection with the outer surface (<math><msub><mi mathvariant="normal" style="font-weight:700;font-style:normal">S</mi><mi mathvariant="normal">o</mi></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:700;font-style:normal">S</mi><mi mathvariant="normal">i</mi></msub><mo>=</mo><mn>0</mn></math>).</p>`,
+ 'Outer disk':`${surfaceEquation('o',sub('R','o')+'<mo>(</mo><mi>A</mi><mo>,</mo>'+sub('φ','o')+'<mo>)</mo>','<mo>+</mo><mi>H</mi>')}`,
+ 'Height profile':`<math display="block"><mi>H</mi><mo>=</mo><mo>±</mo>${notation('Hc')}<msup><mrow><mo>[</mo><mfrac><mrow><msup><mi>A</mi><mi>α</mi></msup><mo>−</mo><msup>${notation('Re')}<mi>α</mi></msup></mrow><mrow><msup>${notation('Rc')}<mi>α</mi></msup><mo>−</mo><msup>${notation('Re')}<mi>α</mi></msup></mrow></mfrac><mo>]</mo></mrow><mrow><mi>β</mi><mo>/</mo><mi>α</mi></mrow></msup></math>`
+};
+const p={outerMode:0},params=[],fields={};
+function syncRadiusLimits(){
+ const innerMax=p.Ro;
+ p.Ri=Math.min(p.Ri,innerMax);
+ for(const el of fields.Ri){el.max=innerMax;el.value=p.Ri}
+ const outerMin=Math.max(2,Math.floor(p.Re)+1);
+ const rimMax=Math.min(500,Math.min(p.Rc,p.Ro)-.1);
+ for(const el of fields.Re)el.max=rimMax.toFixed(1);
+ for(const key of ['Rc','Ro'])for(const el of fields[key])el.min=outerMin;
+}
+for(const [title,rows] of Object.entries(groups)){
+ const panel=$(title==='Outer disk'?'outerPanel':'innerPanel');
+ const notes=document.createElement('div');notes.className='equations';notes.id=title==='Outer disk'?'outerSurfaceEquation':'innerSurfaceEquation';
+ notes.innerHTML=componentEquations[title];panel.append(notes);
+ const orientationHeading=document.createElement('h4');orientationHeading.textContent='Orientation';panel.append(orientationHeading);
+ if(title==='Inner disk'){
+   const row=document.createElement('div');row.className='control subgroup';
+   row.innerHTML='<select id="orientationMode" aria-label="Inner disk orientation mode" style="grid-column:1/-1"><option value="sky">Sky orientation</option><option value="relative" selected>Relative to outer disk</option></select>';
+   panel.append(row);
+ }
+ for(const [key,label,min,max,step,initial] of rows){
+ if(key==='hr'){const subheading=document.createElement('h4');subheading.textContent='Geometry';panel.append(subheading)}
+ if(key==='e'){const subheading=document.createElement('h4');subheading.textContent='In-plane ring model';panel.append(subheading);const mode=document.createElement('div');mode.className='control subgroup';mode.innerHTML='<select id="outerMode" aria-label="Outer disk in-plane ring model" style="grid-column:1/-1;width:100%"><option value="0">Eccentric rings · star at focus</option><option value="1">Circular rings · shifted center</option></select><div id="outerModeNote" style="grid-column:1/-1;font-size:13px"></div>';panel.append(mode);const orbitEquation=document.createElement('div');orbitEquation.className='equations subgroup';orbitEquation.dataset.orbitEquation='';orbitEquation.innerHTML=componentEquations['Eccentric orbit'];panel.append(orbitEquation)}
+ if(key==='Re'){const subheading=document.createElement('h4');subheading.textContent='Height profile';panel.append(subheading);const heightEquation=document.createElement('div');heightEquation.className='equations subgroup';heightEquation.innerHTML=componentEquations['Height profile'];panel.append(heightEquation)}
+ const [token,formula]=symbols[key];
+ const symbolAt=label.lastIndexOf(' '+token)+1;
+ const formatted=label.slice(0,symbolAt)+'<math>'+formula+'</math>'+label.slice(symbolAt+token.length);
+ const row=document.createElement('div');row.className='control'+(['ii','pi','delta','gamma','hr','Ri'].includes(key)?' orientation-parameter':'')+(title==='Outer disk'?' subgroup':'')+(key==='Ri'?' auxiliary':'');row.innerHTML='<label for="'+key+'">'+formatted+'</label><input type="number" id="'+key+'"><input type="range" aria-label="'+label+'">';
+ const [n,s]=row.querySelectorAll('input');for(const el of [n,s])Object.assign(el,{min,max,step,value:initial});
+ const isPA=key==='pi'||key==='po';
+ if(isPA){n.removeAttribute('min');n.removeAttribute('max')}
+ function inputAngle(value){return isPA?((Number(value.toFixed(key==='pi'?2:0))%360)+360)%360:value}
+ fields[key]=[n,s];
+ p[key]=initial;params.push(()=>{p[key]=initial});
+ function update(value){
+   p[key]=value;s.value=value;
+   if(['ii','pi','io','po','delta','gamma'].includes(key))syncOrientation();
+   if(['Re','Rc','Ro'].includes(key))syncRadiusLimits();
+   schedule();
+ }
+ s.oninput=()=>{n.value=s.value;update(+s.value)};
+ n.oninput=()=>{if(n.value!==''&&n.validity.valid)update(inputAngle(n.valueAsNumber))};
+ function commit(){
+   // The paired range snaps to its current bounds and step.
+   s.value=Number.isFinite(n.valueAsNumber)?inputAngle(n.valueAsNumber):p[key];
+   n.value=s.value;update(+s.value);
+ }
+ n.onchange=commit;n.onblur=()=>{if(n.value===''||!n.validity.valid)commit()};
+ panel.append(row);if(['e','w','coN','coE'].includes(key))row.dataset.orbitControl=key
+ }}
+syncRadiusLimits();
+function syncOuterMode(){p.outerMode=+$('outerMode').value;if(typeof refreshTracks==='function')refreshTracks();$('movieCenter').disabled=!p.outerMode;if(!p.outerMode)$('movieCenter').value='inner';for(const row of document.querySelectorAll('[data-orbit-control]'))row.hidden=p.outerMode?['e','w'].includes(row.dataset.orbitControl):['coN','coE'].includes(row.dataset.orbitControl);$('outerModeNote').innerHTML=p.outerMode?'<math>'+sub('R','o')+'<mo>=</mo><mi>A</mi></math>; the surface is translated by <math>'+centerSymbol+'</math>. Specify north/east offsets in au; the line-of-sight offset keeps the star in the disk midplane.':'<math>'+centerSymbol+'<mo>=</mo><mn>0</mn></math> (star at the shared focus)';document.querySelector('[data-orbit-equation]').hidden=!!p.outerMode;for(const el of fields.io){el.max=p.outerMode?89:90;el.min=p.outerMode?-89:-90}if(p.outerMode&&Math.abs(p.io)>89){p.io=Math.sign(p.io)*89;for(const el of fields.io)el.value=p.io;syncOrientation()}schedule()}
+$('outerMode').onchange=syncOuterMode;
+function selectDiskTab(name){
+ for(const [disk,tabId,panelId] of [['outer','outerTab','outerPanel'],['inner','innerTab','innerPanel']]){
+   const active=disk===name,tab=$(tabId);
+   tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;$(panelId).hidden=!active;
+ }
+ requestAnimationFrame(()=>fitSurfaceEquation(name));
+}
+function fitSurfaceEquation(name){
+ const panel=$(name==='outer'?'outerPanel':'innerPanel');
+ const math=panel.querySelector('.surface-line math');
+ if(panel.hidden||!math)return;
+ math.style.fontSize='14px';
+ const available=math.parentElement.clientWidth-4,width=math.getBoundingClientRect().width;
+ if(width>available)math.style.fontSize=14*available/width+'px';
+}
+window.addEventListener('resize',()=>fitSurfaceEquation($('outerPanel').hidden?'inner':'outer'));
+for(const [name,id] of [['outer','outerTab'],['inner','innerTab']]){
+ $(id).onclick=()=>selectDiskTab(name);
+ $(id).onkeydown=event=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+   event.preventDefault();const next=event.key==='Home'?'outer':event.key==='End'?'inner':name==='outer'?'inner':'outer';
+   selectDiskTab(next);$(next==='outer'?'outerTab':'innerTab').focus();
+ };
+}
+// Browser MSAA darkens the joined upper/lower surface at H=0. Render at
+// higher resolution instead and let display/export downsampling smooth edges.
+const canvas=$('view'),gl=canvas.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true});
+let yaw=0,pitch=0,zoom=1,frame=0,surfaceOnlyCapture=false,surfaceCaptureRegion='all';
+function drawProfile(){
+ const plot=$('profile');
+ if(!Object.values(p).every(Number.isFinite)||p.Re>=p.Rc||p.Re>=p.Ro){
+   plot.innerHTML='<text x="325" y="110" text-anchor="middle" fill="currentColor">Check the disk parameters.</text>';return;
+ }
+ const heightAt=A=>p.Hc*Math.pow(Math.expm1(p.a*Math.log(A/p.Re))/Math.expm1(p.a*Math.log(p.Rc/p.Re)),p.b/p.a);
+ const outerHeight=heightAt(p.Ro);
+ const left=85,right=600,zero=178,amplitude=146;
+ const axisMin=Math.max(0,p.Re-.08*(p.Ro-p.Re));
+ const x=A=>left+(right-left)*(A-axisMin)/(p.Ro-axisMin);
+ const heightMax=outerHeight;
+ const y=H=>zero-amplitude*H/heightMax;
+ const fmt=v=>Number(v.toPrecision(12)).toString();
+ const label=(x,y,value,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="currentColor">'+value+'</text>';
+ function ticks(min,max,target){
+   const raw=(max-min)/target,power=10**Math.floor(Math.log10(raw));
+   const step=[1,2,5,10].reduce((best,n)=>Math.abs(Math.log(n*power/raw))<Math.abs(Math.log(best*power/raw))?n:best,1)*power;
+   const values=[];
+   for(let i=Math.ceil(min/step-1e-10);i<=Math.floor(max/step+1e-10);i++)values.push(i*step);
+   return values;
+ }
+ let svg='<path d="M'+left+' 25V178H'+right+'" stroke="currentColor" opacity=".6" fill="none"/>';
+ for(const h of ticks(0,heightMax,4)){
+   svg+='<path d="M'+(left-4)+' '+y(h)+'h4" stroke="currentColor"/>'+label(left-9,y(h)+4,fmt(h),'end');
+ }
+ const rimX=x(p.Re);
+ svg+='<path d="M'+rimX+' '+zero+'v6" stroke="currentColor"/><text x="'+rimX+'" y="196" text-anchor="middle" fill="currentColor"><tspan font-style="italic">R</tspan><tspan dy="3" font-size="10">e</tspan><tspan dy="-3"> = '+fmt(p.Re)+'</tspan></text>';
+ for(const A of ticks(axisMin,p.Ro,5)){
+   if(Math.abs(x(A)-rimX)<(fmt(p.Re).length+fmt(A).length)*4+18)continue;
+   svg+='<path d="M'+x(A)+' '+zero+'v4" stroke="currentColor"/>'+label(x(A),195,fmt(A));
+ }
+ const guide='fill="none" stroke="#d6d6d6" stroke-width="0.85"';
+ svg+=label(right,16,'Gray lines: H/A','end');
+ const positions=[];
+ for(let step=1;step<=10;step++){
+   const ratio=step/10;
+   const end=Math.min(p.Ro,heightMax/ratio);
+   if(end<=axisMin)break;
+   svg+='<path '+guide+' d="M'+left+' '+y(ratio*axisMin)+' L'+x(end)+' '+y(ratio*end)+'"/>';
+   const tx=x(end)-4,ty=y(ratio*end)-3;
+   if(tx-left>25 && positions.every(([px,py])=>Math.abs(px-tx)>26||Math.abs(py-ty)>12)){
+     svg+='<text x="'+tx+'" y="'+ty+'" text-anchor="end" fill="#a6a6a6" stroke="white" stroke-width="2" paint-order="stroke">'+ratio.toFixed(1)+'</text>';
+     positions.push([tx,ty]);
+   }
+ }
+ let path='';
+   for(let i=0;i<=256;i++){
+     const A=p.Re+(p.Ro-p.Re)*(i/256)**3;
+     path+=(i?'L':'M')+x(A).toFixed(3)+' '+y(heightAt(A)).toFixed(3)+' ';
+   }
+   svg+='<path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2"/>';
+ plot.innerHTML=svg+label((left+right)/2,218,'Semimajor axis A (au)')+label(left,16,'Height H (au)','start');
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;drawProfile();draw()})}
+const vertex=`attribute vec2 grid;uniform vec4 orbit,shape;uniform vec3 L,M,N,center,viewFocus;uniform mat3 viewRotation;uniform vec4 camera;uniform vec2 size;uniform float face,kind,outerHeight,innerRadius;varying vec3 pos;varying vec2 uv;varying float signedT;
+void main(){float t=abs(grid.x),f=grid.y; signedT=grid.x;
+float h=outerHeight*pow(t,max(1.,orbit.w/orbit.z));
+float innerPower=pow(shape.x/shape.z,orbit.z);
+float term=shape.z*pow(max(h/shape.w,0.),1./max(orbit.w,.0001));
+float scaleA=max(shape.x,term);
+float A=scaleA*pow(pow(shape.x/scaleA,orbit.z)+(1.-innerPower)*pow(term/scaleA,orbit.z),1./orbit.z);
+float r=A*(1.-orbit.x*orbit.x)/(1.+orbit.x*cos(f-orbit.y));
+if(kind>0.5){r=innerRadius*mix(.025/.265,1.,t);h=r*orbit.w;}
+pos=r*(cos(f)*L+sin(f)*M)+(kind<.5?sign(grid.x):face)*h*N+(kind<.5?center:vec3(0.));if(kind>1.5){float theta=3.14159265359*t;pos=.018*shape.y*vec3(sin(theta)*cos(f),sin(theta)*sin(f),cos(theta));}uv=vec2(kind<.5 ? clamp((A-shape.x)/(shape.y-shape.x),0.,1.) : t,f);
+vec3 viewPos=viewRotation*(pos-viewFocus);float x=-viewPos.y,y=viewPos.x,z=viewPos.z;float xx=camera.x*x+camera.y*z,zz=-camera.y*x+camera.x*z;
+gl_Position=vec4(xx*size.x,(camera.z*y-camera.w*zz)*size.y,-(camera.w*y+camera.z*zz)*min(size.x,size.y)*.05,1);}`;
+const derivatives=gl && gl.getExtension("OES_standard_derivatives");
+const fragment=(derivatives ? "#extension GL_OES_standard_derivatives : enable\n" : "")+`precision highp float;varying vec3 pos;varying vec2 uv;varying float signedT;uniform vec2 gridDensity;uniform vec4 tones;uniform float showEdge,showHorizon,lineScale,opacity,region;uniform vec4 shape,orbit;uniform vec3 M,N;uniform vec3 inner;uniform float limit,kind,face;void main(){
+ bool outerDisk=kind<.5;
+ float radialFraction=uv.x;
+ float tone=outerDisk
+   ? mix(tones.x,tones.y,(.24*sqrt(radialFraction)+.70*pow(radialFraction,3.5))/.94)
+   : mix(.98,tones.w,radialFraction);
+ if(outerDisk && abs(dot(normalize(pos),inner))<=limit)
+   tone=tones.z;
+ vec3 color=vec3(tone);
+ if(kind>1.5){vec3 normal=normalize(pos);float light=max(dot(normal,normalize(vec3(-.35,.4,.85))),0.);color=mix(vec3(.62,.38,.12),vec3(1.,.91,.58),.3+.7*light);}
+ if(kind<1.5 && gridDensity.x>=.5){
+ vec2 coord=vec2(radialFraction*gridDensity.x,uv.y*gridDensity.y/6.283185307);
+ vec2 dist=abs(fract(coord+.5)-.5);
+ // For intervals that do not divide a turn, the last sector ends at zero degrees.
+ dist.y=min(abs(coord.y-clamp(floor(coord.y+.5),0.,floor(gridDensity.y))),gridDensity.y-coord.y);
+ vec2 width=${derivatives?"max(fwidth(coord),vec2(.00001))*lineScale":"vec2(.025,.035)"};
+ float equatorLine=0.;
+ if(outerDisk){
+   // A(H) is flat at H=0, so fwidth(A) cannot give this ring a pixel width.
+   // Draw it on the same surface, using the signed height coordinate instead.
+   dist.x=max(dist.x,1.-coord.x);
+   float heightWidth=${derivatives?"max(fwidth(signedT),.00001)*lineScale":".01"};
+   equatorLine=1.-smoothstep(heightWidth*.15,heightWidth*1.1,abs(signedT));
+ }
+ if(coord.x>gridDensity.x-.5)width.x*=1.55;
+ vec2 line=1.-smoothstep(width*.15,width*1.1,dist);
+ color=mix(color,vec3(.09),.53*max(max(line.x,line.y),equatorLine));
+ }
+ if(outerDisk){
+ if(region!=0.){
+   float A=mix(shape.x,shape.y,radialFraction);
+   float innerPower=pow(shape.x/shape.z,orbit.z);
+   float edgeFactor=max(1.-pow(shape.x/A,orbit.z),1.e-20);
+   float logSlope=log(shape.w*orbit.w/shape.z)+(orbit.w-1.)*log(A/shape.z)
+     +(orbit.w/orbit.z-1.)*log(edgeFactor)-(orbit.w/orbit.z)*log(1.-innerPower);
+   // Observer component of the outward normal, scaled by a positive factor.
+   float faceSign=signedT<0.? -1.:1.;
+   float facing=faceSign*(1.-orbit.x*orbit.x)*N.z*exp(min(-logSlope,0.))
+     -M.z*(sin(uv.y)+orbit.x*sin(orbit.y))*exp(min(logSlope,0.));
+   bool farSide=facing<0.;
+   if((region<0.)!=farSide)discard;
+ }
+ if(showEdge>.5){
+   float signedAngle=dot(normalize(pos),inner);
+   float edge=abs(abs(signedAngle)-limit);
+   float pixel=${derivatives?"max(fwidth(signedAngle),.00001)*lineScale":" .004"};
+   color=mix(color,vec3(1.,.13,.12),1.-smoothstep(.65*pixel,1.6*pixel,edge));
+ }
+}
+gl_FragColor=vec4(color,opacity);}`;
+let program,surfaceMeshes;
+function init(){program=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}gl.bindAttribLocation(program,0,"grid");gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ function mesh(rows,cols,parts,signed){
+   const vertices=[],indices=[];
+   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
+     const u=(i-rows/2)/(rows/2);
+     vertices.push(signed?u:i/rows,j/(cols*parts)*2*Math.PI);
+     if(i<rows&&j<cols){const k=i*(cols+1)+j;indices.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1)}
+   }
+   const tile=new Float32Array(vertices),all=new Float32Array(tile.length*parts);
+   for(let part=0;part<parts;part++){
+     all.set(tile,part*tile.length);
+     for(let k=1;k<tile.length;k+=2)all[part*tile.length+k]+=part*2*Math.PI/parts;
+   }
+   const vertexBuffer=gl.createBuffer(),indexBuffer=gl.createBuffer();
+   gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,all,gl.STATIC_DRAW);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+   return {vertexBuffer,indexBuffer,count:indices.length,parts,tileBytes:tile.byteLength};
+ }
+ // Two azimuth tiles keep each 16-bit index range below 65536. Within each
+ // tile the upper and lower outer surfaces share the H=0 row of vertices.
+ surfaceMeshes={outer:mesh(224,256,2,true),inner:mesh(112,512,1,false)};
+ gl.enableVertexAttribArray(0);gl.enable(gl.DEPTH_TEST)}
+const dot3=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const wrap360=value=>((value%360)+360)%360;
+function relativeFromSky(s){
+ const [l,m,n]=basis(s.io,s.po),inner=basis(s.ii,s.pi)[2];
+ let x=dot3(inner,l),y=dot3(inner,m);
+ const z=dot3(inner,n),g=s.gamma*rad;
+ if(z< -1e-12||(Math.abs(z)<=1e-12&&x*Math.sin(g)-y*Math.cos(g)<0)){x=-x;y=-y}
+ const projected=Math.hypot(x,y);
+ s.delta=Math.atan2(projected,Math.abs(z))/rad;
+ if(projected>1e-12)s.gamma=wrap360(Math.atan2(x,-y)/rad);
+}
+function skyFromRelative(s){
+ const [l,m,n]=basis(s.io,s.po),d=s.delta*rad,g=s.gamma*rad;
+ // k = cos(g) l + sin(g) m; k cross n = sin(g) l - cos(g) m.
+ const v=n.map((value,i)=>value*Math.cos(d)+(Math.sin(g)*l[i]-Math.cos(g)*m[i])*Math.sin(d));
+ if(v[2]<-1e-14)for(let i=0;i<3;i++)v[i]*=-1;
+ const sign=s.ii<0?-1:1,rho=Math.hypot(v[0],v[1]);
+ s.ii=sign*Math.atan2(rho,Math.max(0,v[2]))/rad;
+ if(rho>1e-12)s.pi=wrap360(Math.atan2(-sign*v[0],sign*v[1])/rad);
+}
+function relativeMode(){return $('orientationMode').value==='relative'}
+function derivedAngle(key){return (relativeMode()?['ii','pi']:['delta','gamma']).includes(key)}
+function syncOrientation(){
+ if(relativeMode())skyFromRelative(p);else relativeFromSky(p);
+ for(const key of ['ii','pi','delta','gamma']){
+   if(derivedAngle(key))for(const el of fields[key])el.value=Number(p[key].toFixed(2));
+ }
+}
+function selectOrientationMode(){
+ for(const key of ['ii','pi','delta','gamma'])for(const el of fields[key])el.disabled=derivedAngle(key);
+ const replacements=relativeMode()?{ii:'delta',pi:'gamma'}:{delta:'ii',gamma:'pi'};
+ for(const [key,row] of [...tracks]){
+   if(!replacements[key])continue;
+   const select=row.querySelector('select');select.value=replacements[key];select.onchange();
+ }
+ refreshTracks();syncOrientation();schedule();
+}
+function outerCenter(){if(!p.outerMode)return [0,0,0];const n=basis(p.io,p.po)[2];return [p.coN,p.coE,-(p.coN*n[0]+p.coE*n[1])/n[2]]}
+function outerEcc(){return p.outerMode?0:p.e}
+function basis(i,p){const c=Math.cos(p*rad),s=Math.sin(p*rad),v=Math.cos(i*rad),u=Math.sin(i*rad);return [[c,s,0],[-s*v,c*v,-u],[-s*u,c*u,v]]}
+let movieCenterMode=null,movieFixedUnit=null;
+function movieFocus(){return movieCenterMode==='outer'&&p.outerMode?outerCenter():[0,0,0]}
+function rotateForView(v,point=false){
+ const focus=point?movieFocus():[0,0,0];
+ return v.map((x,i)=>x-focus[i]);
+}
+function viewMatrix(){return new Float32Array([1,0,0,0,1,0,0,0,1])}
+function projectViewAxis(v){
+ const [north,east,los]=rotateForView(v),x=-east,z=los;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const xx=cy*x+sy*z,zz=-sy*x+cy*z;
+ return [xx,-cp*north+sp*zz,sp*north+cp*zz];
+}
+function drawBasisOverlay(w,h,zoomFactor,unit){
+ const svg=$('basisOverlay'),[north,east,los]=rotateForView([0,0,0],true);
+ const x=-east,zz=-Math.sin(yaw)*x+Math.cos(yaw)*los;
+ const cx=w/2+unit*(Math.cos(yaw)*x+Math.sin(yaw)*los),cy=h/2+unit*(-Math.cos(pitch)*north+Math.sin(pitch)*zz);
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ let shapes='',labels='';
+ const placed=[];
+ for(const [id,index,inc,pa,color,fraction] of [
+   ['outerBasis','o',p.io,p.po,'#166958',.31],
+   ['innerBasis','i',p.ii,p.pi,'#7c4293',.19]]){
+   if(!$(id).checked)continue;
+   const length=Math.min(w,h)*Math.min(zoomFactor,1.4)*fraction;
+   basis(inc,pa).forEach(([north,east,los],k)=>{
+     const [x,y,depth]=projectViewAxis([north,east,los]);
+     const projected=Math.hypot(x,y),tx=cx+length*x,ty=cy+length*y;
+     if(length*projected>6){
+       const dx=x/projected,dy=y/projected,head=Math.min(9,length*projected*.5);
+       const bx=tx-head*dx,by=ty-head*dy;
+       shapes+='<path d="M'+cx+' '+cy+'L'+tx+' '+ty+'" stroke="'+color+'" stroke-width="2"/><path fill="'+color+'" d="M'+tx+' '+ty+'L'+(bx-head*.4*dy)+' '+(by+head*.4*dx)+'L'+(bx+head*.4*dy)+' '+(by-head*.4*dx)+'Z"/>';
+     }else{
+       shapes+='<text x="'+tx+'" y="'+ty+'" fill="'+color+'" text-anchor="middle" dominant-baseline="central">'+(depth>0?'⊙':'⊗')+'</text>';
+     }
+     let lx=tx+(projected>.05?12*x/projected:12),ly=ty+(projected>.05?12*y/projected:0);
+     while(placed.some(([px,py])=>Math.abs(px-lx)<19&&Math.abs(py-ly)<16))ly+=17;
+     placed.push([lx,ly]);
+     labels+='<text x="'+lx+'" y="'+ly+'" fill="'+color+'" stroke="white" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="central" font-family="serif" font-style="normal" font-weight="700" font-size="17">'+['l','m','n'][k]+'<tspan dy="4" font-size="11" font-weight="400">'+index+'</tspan></text>';
+   });
+ }
+ svg.innerHTML=shapes+labels;
+}
+function drawCompass(){
+ const svg=$('compass'),origin=52,length=34;
+ // World axes: +X north, +Y east, +Z toward the observer.
+ // The camera uses (-Y,X,Z); SVG screen y increases downward.
+ const axes=[['N',...projectViewAxis([1,0,0])],['E',...projectViewAxis([0,1,0])]];
+ let markup='';
+ const labels=[];
+ for(const [name,x,y,depth] of axes){
+   const projected=Math.hypot(x,y),tx=origin+length*x,ty=origin+length*y;
+   if(projected<.08){
+     markup+='<circle cx="52" cy="52" r="4" fill="none" stroke="currentColor"/>';
+     markup+=depth>0?'<circle cx="52" cy="52" r="1.3" fill="currentColor"/>':'<path d="M50 50l4 4m0-4l-4 4" stroke="currentColor"/>';
+     labels.push([name,origin+10,origin+11]);
+   }else{
+     const dx=x/projected,dy=y/projected,head=Math.min(6,length*projected*.55);
+     const bx=tx-head*dx,by=ty-head*dy,wing=head*.53;
+     markup+='<path stroke="currentColor" stroke-width="1.6" d="M52 52L'+tx+' '+ty+'"/>';
+     markup+='<path fill="currentColor" d="M'+tx+' '+ty+'L'+(bx-wing*dy)+' '+(by+wing*dx)+'L'+(bx+wing*dy)+' '+(by-wing*dx)+'Z"/>';
+     labels.push([name,tx+10*dx,ty+10*dy]);
+   }
+ }
+ if(Math.hypot(labels[0][1]-labels[1][1],labels[0][2]-labels[1][2])<16){
+   labels[0][1]-=8;labels[1][1]+=8;
+ }
+ for(const [name,x,y] of labels)markup+='<text text-anchor="middle" dominant-baseline="central" x="'+x+'" y="'+y+'">'+name+'</text>';
+ svg.innerHTML=markup;
+}
+let fixedBaseUnit=null,fixedBaseSize=null;
+function draw(d=Math.min(3,Math.max(2,devicePixelRatio))){if(!gl||!program)return;gl.useProgram(program);const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==Math.round(w*d))canvas.width=Math.round(w*d);if(canvas.height!==Math.round(h*d))canvas.height=Math.round(h*d);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ $('orientation').textContent=yaw===0&&pitch===0?'Sky view':'Free view';drawCompass();const valid=Object.values(p).every(Number.isFinite)&&p.Re<p.Ro&&p.Re<p.Rc;$('err').textContent=valid?'':'Enter values within the allowed ranges. Re must be smaller than both Rc and Rout.';$('scale').hidden=!valid;if(!valid){$('basisOverlay').replaceChildren();return;}
+ const hout=p.Hc*Math.pow((p.Ro**p.a-p.Re**p.a)/(p.Rc**p.a-p.Re**p.a),p.b/p.a);
+ const size=Math.min(w,h);
+ if(fixedBaseUnit===null){const extent=Math.hypot(p.Ro*(1+outerEcc())+Math.hypot(...outerCenter()),hout);fixedBaseUnit=size*.45/extent;fixedBaseSize=size}
+ const unit=movieFixedUnit??fixedBaseUnit*size/fixedBaseSize*zoom;drawBasisOverlay(w,h,zoom,unit);
+ const bar=10**Math.floor(Math.log10(100/unit));const len=[5,2,1].find(k=>k*bar*unit<=100)*bar;$('scale').textContent=len+' au';$('scale').style.width=len*unit+'px';
+ function u(name,...values){gl['uniform'+values.length+'f'](gl.getUniformLocation(program,name),...values)}
+ u('tones',.98,+$('litOuter').value/100,.02,+$('litInner').value/100);u('innerRadius',p.Ri);u('outerHeight',hout);u('lineScale',d);u('gridDensity',0,360/grid.angleStep);u('showHorizon',$('horizon').checked?1:0);u('showEdge',0);u('size',2*unit/w,2*unit/h);u('camera',Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));u('shape',p.Re,p.Ro,p.Rc,p.Hc);u('center',...outerCenter());
+ gl.uniformMatrix3fv(gl.getUniformLocation(program,'viewRotation'),false,viewMatrix());
+ u('viewFocus',...movieFocus());
+ const inner=basis(p.ii,p.pi);u('inner',...inner[2]);u('limit',p.hr/Math.hypot(1,p.hr));
+ const farOpacity=1-+$('farTransparency').value;
+ function surface(kind,face,opacity=1,region=0){
+   const b=kind?inner:basis(p.io,p.po);
+   ['L','M','N'].forEach((n,i)=>u(n,...b[i]));
+   u('kind',kind);u('face',face);u('opacity',opacity);u('region',region);
+   u('orbit',outerEcc(),p.w*rad,p.a,kind?p.hr:p.b);
+   const mesh=kind?surfaceMeshes.inner:surfaceMeshes.outer;
+   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertexBuffer);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indexBuffer);
+   for(let tile=0;tile<mesh.parts;tile++){
+     gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,tile*mesh.tileBytes);
+     gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);
+   }
+ }
+ gl.depthFunc(gl.LESS);gl.depthMask(true);
+ if(farOpacity>=1&&surfaceCaptureRegion!=='far'){
+   // At transparency 0 the outer disk is truly opaque and writes depth.
+   surface(0,1,1,0);
+   surface(1,1);surface(1,-1);
+   if(!surfaceOnlyCapture)surface(2,1);
+ }else{
+   // For translucent far-side pixels, draw the objects behind them first.
+   if(surfaceCaptureRegion!=='far'){
+     if(!surfaceOnlyCapture)surface(2,1);
+     surface(1,1);surface(1,-1);
+     surface(0,1,1,1);
+   }
+   if(farOpacity>0){
+     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+     gl.depthMask(false);
+     surface(0,1,farOpacity,-1);
+     gl.depthMask(true);
+     gl.disable(gl.BLEND);
+   }
+ }
+ if(!surfaceOnlyCapture)drawSharedCurves(unit,w,h,farOpacity);
+ drawDiskLines(hout,unit,w,h)}
+let curveProgram,curveBuffer;
+function drawSharedCurves(unit,w,h,farOpacity){
+ if(!$('gridOn').checked&&!$('edge').checked)return;
+ const curves=sharedCurveGeometry();
+ if(!curveProgram){
+   curveProgram=gl.createProgram();
+   for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec3 point;void main(){gl_Position=vec4(point,1.);}' ],
+     [gl.FRAGMENT_SHADER,'precision mediump float;uniform vec4 ink;void main(){gl_FragColor=ink;}']]){
+     const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+     if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+     gl.attachShader(curveProgram,shader);
+   }
+   gl.bindAttribLocation(curveProgram,0,'point');gl.linkProgram(curveProgram);
+   if(!gl.getProgramParameter(curveProgram,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(curveProgram));
+   curveBuffer=gl.createBuffer();
+ }
+ const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ function project(data,index){
+   const v=rotateForView(data.slice(index,index+3),true),y=v[0],x=-v[1],z=v[2],xx=cy*x+sy*z,zz=-sy*x+cy*z;
+   return [xx*unit,(cp*y-sp*zz)*unit,-(sp*y+cp*zz)*Math.min(2*unit/w,2*unit/h)*.05-.0002];
+ }
+ function group(data,near,selection,halfWidth){
+   const out=[];
+   for(let i=0;i<data.length/6;i++){
+     if(near&&!!near[i]!==selection)continue;
+     const a=project(data,i*6),b=project(data,i*6+3),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+     if(len<1e-8)continue;
+     const ox=-halfWidth*dy/len,oy=halfWidth*dx/len;
+     for(const [v,sign] of [[a,1],[a,-1],[b,1],[b,1],[a,-1],[b,-1]])
+       out.push((v[0]+sign*ox)*2/w,(v[1]+sign*oy)*2/h,v[2]);
+   }
+   return new Float32Array(out);
+ }
+ gl.useProgram(curveProgram);gl.bindBuffer(gl.ARRAY_BUFFER,curveBuffer);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const ink=gl.getUniformLocation(curveProgram,'ink');
+ function paint(data,near,selected,width,color,opacity){
+   const verts=group(data,near,selected,width/2);
+   if(!verts.length)return;
+   gl.bufferData(gl.ARRAY_BUFFER,verts,gl.DYNAMIC_DRAW);
+   gl.uniform4f(ink,...color,opacity);gl.drawArrays(gl.TRIANGLES,0,verts.length/3);
+ }
+ if($('gridOn').checked){
+   if(farOpacity>0)paint(curves.outerGrid.segments,curves.outerGrid.near,false,1.0,[.18,.18,.18],farOpacity*.42);
+   paint(curves.outerGrid.segments,curves.outerGrid.near,true,1.0,[.18,.18,.18],.55);
+   paint(curves.innerGrid.segments,null,true,.9,[.18,.18,.18],.55);
+ }
+ if($('edge').checked){
+   const data=curves.shadowSegments,near=curves.shadowBoundaryNear;
+   if(farOpacity>0)paint(data,near,false,2,[1,.10,.08],farOpacity*.67);
+   paint(data,near,true,2,[1,.10,.08],1);
+ }
+ gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LESS);
+ gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,surfaceMeshes.outer.vertexBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,surfaceMeshes.outer.indexBuffer);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+}
+let ribbonProgram,ribbonBuffer;
+function horizonCurveSegments(){
+ const [L,M,N]=basis(p.io,p.po),center=outerCenter(),omega=p.w*rad,e=outerEcc(),ecc=1-e*e;
+ const span=p.Rc**p.a-p.Re**p.a,hout=p.Hc*((p.Ro**p.a-p.Re**p.a)/span)**(p.b/p.a);
+ const out=[];
+ function point(height,branch){
+   const q=Math.abs(height)/p.Hc,A=(p.Re**p.a+span*q**(p.a/p.b))**(1/p.a);
+   const derivative=Math.sign(height)*span*A**(1-p.a)*q**(p.a/p.b-1)/(p.b*p.Hc);
+   const sine=ecc*derivative*N[2]/M[2]-e*Math.sin(omega);
+   if(!Number.isFinite(sine)||Math.abs(sine)>1)return null;
+   const phi=branch?Math.PI-Math.asin(sine):Math.asin(sine);
+   const r=A*ecc/(1+e*Math.cos(phi-omega));
+   return N.map((v,i)=>center[i]+height*v+r*(Math.cos(phi)*L[i]+Math.sin(phi)*M[i]));
+ }
+ if(Math.abs(p.io)<1e-10){
+   let prev=null;
+   for(let i=0;i<=720;i++){
+     const phi=2*Math.PI*i/720,r=p.Re*ecc/(1+e*Math.cos(phi-omega));
+     const cur=N.map((v,k)=>center[k]+r*(Math.cos(phi)*L[k]+Math.sin(phi)*M[k]));
+     if(prev)out.push(...prev,...cur);prev=cur;
+   }
+ }else for(const side of [1,-1])for(const branch of [0,1]){
+   let prev=null,prevH=0;
+   for(let i=0;i<=1024;i++){
+     const height=side*hout*Math.max(1e-12,(i/1024)**2),cur=point(height,branch);
+     if(prev&&cur)out.push(...prev,...cur);
+     else if(i&&Boolean(prev)!==Boolean(cur)){
+       let inside=cur?height:prevH,outside=cur?prevH:height,tip=cur||prev;
+       for(let j=0;j<32;j++){const mid=(inside+outside)/2,v=point(mid,branch);if(v){inside=mid;tip=v}else outside=mid}
+       if(cur)out.push(...tip,...cur);else out.push(...prev,...tip);
+     }
+     prev=cur;prevH=height;
+   }
+ }
+ return out;
+}
+function drawDiskLines(hout,unit,w,h){
+ const horizon=$('horizon').checked;
+ if(!horizon)return;
+ const vertices=[];
+ function project(v){
+   v=rotateForView(v,true);const x=-v[1],y=v[0],z=v[2],zz=-Math.sin(yaw)*x+Math.cos(yaw)*z;
+   return [unit*(Math.cos(yaw)*x+Math.sin(yaw)*z),unit*(Math.cos(pitch)*y-Math.sin(pitch)*zz),
+     -(Math.sin(pitch)*y+Math.cos(pitch)*zz)*Math.min(2*unit/w,2*unit/h)*.05-.0005];
+ }
+ const halfWidth=1.75;
+ function segment(a,b){
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+   if(len<1e-8)return;
+   const ox=-halfWidth*dy/len,oy=halfWidth*dx/len;
+   for(const [v,sign] of [[a,1],[a,-1],[b,1],[b,1],[a,-1],[b,-1]])
+     vertices.push((v[0]+sign*ox)*2/w,(v[1]+sign*oy)*2/h,v[2]);
+ }
+ const curve=horizonCurveSegments();
+ for(let i=0;i<curve.length;i+=6)segment(project(curve.slice(i,i+3)),project(curve.slice(i+3,i+6)));
+ if(!vertices.length)return;
+ if(!ribbonProgram){
+   ribbonProgram=gl.createProgram();
+   for(const [type,source] of [[gl.VERTEX_SHADER,'attribute vec3 point;void main(){gl_Position=vec4(point,1.);}'],[gl.FRAGMENT_SHADER,'precision mediump float;uniform vec3 ink;void main(){gl_FragColor=vec4(ink,1.);}']]){
+     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(ribbonProgram,shader);
+   }
+   gl.bindAttribLocation(ribbonProgram,0,'point');gl.linkProgram(ribbonProgram);
+   ribbonBuffer=gl.createBuffer();
+ }
+ gl.useProgram(ribbonProgram);gl.bindBuffer(gl.ARRAY_BUFFER,ribbonBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);const ink=gl.getUniformLocation(ribbonProgram,'ink');
+ gl.depthMask(false);
+ gl.uniform3f(ink,.08,.35,.85);gl.drawArrays(gl.TRIANGLES,0,vertices.length/3);
+ gl.depthMask(true);
+ gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,surfaceMeshes.outer.vertexBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,surfaceMeshes.outer.indexBuffer);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+}
+function home(){yaw=pitch=0;zoom=1;schedule()}
+$('sky').onclick=home;$('reset').onclick=()=>{fixedBaseUnit=null;params.forEach(f=>f());$('orientationMode').value='relative';$('outerMode').value='0';selectOrientationMode();syncOuterMode();syncRadiusLimits();for(const [key,pair] of Object.entries(fields))for(const el of pair)el.value=p[key];$('farTransparency').value='0.55';saveAppearance();home()};$('farTransparency').oninput=saveAppearance;
+function scaleBy(k){zoom=Math.max(.3,Math.min(8,zoom*k));schedule()}
+$('zoomIn').onclick=()=>scaleBy(1.25);$('zoomOut').onclick=()=>scaleBy(.8);canvas.onwheel=e=>{e.preventDefault();scaleBy(Math.exp(-e.deltaY*.001))};let drag=null;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.009;pitch+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];schedule()}};canvas.onlostpointercapture=()=>drag=null;
+const grid={rings:3,angleStep:30};
+
+const storageKey='eccentricDisk.display.v1';
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ for(const key of ['litOuter','litInner']){const v=saved.tones?.[key];if(Number.isInteger(v)&&v>=0&&v<=100)$(key).value=v;}
+ const legacy={medium:[5,30],high:[8,15]}[saved.density];
+ if(Array.isArray(legacy))[grid.rings,grid.angleStep]=legacy;
+ for(const key of Object.keys(grid)){
+   const value=saved[key],input=$(key);
+   if(Number.isInteger(value)&&value>=+input.min&&value<=+input.max)grid[key]=value;
+   input.value=grid[key];
+ }
+ $('gridOn').checked=saved.gridOn??(saved.density!=='off');
+ for(const id of ['outerBasis','innerBasis'])$(id).checked=saved[id]===true;
+ if(typeof saved.horizon==='boolean')$('horizon').checked=saved.horizon;
+ if(typeof saved.edge==='boolean')$('edge').checked=saved.edge;
+ if(Number.isFinite(saved.farTransparency)&&saved.farTransparency>=0&&saved.farTransparency<=1)$('farTransparency').value=saved.farTransparency;
+ else if(Number.isFinite(saved.farOpacity)&&saved.farOpacity>=0&&saved.farOpacity<=1)$('farTransparency').value=1-saved.farOpacity;
+}catch{}
+function applyAppearance(){
+ const gray=k=>'hsl(0,0%,'+$(k).value+'%)';
+ for(const key of ['litOuter','litInner'])$(key+'Value').value=$(key).value+'%';
+ $('innerLitKey').style.background='linear-gradient(90deg,#fafafa,'+gray('litInner')+')';
+ $('litKey').style.background='linear-gradient(90deg,#fafafa,'+gray('litOuter')+')';
+ $('shadeKey').style.background='#050505';
+ $('farTransparencyValue').value=(+$('farTransparency').value).toFixed(2);
+ $('horizonKey').hidden=!$('horizon').checked;document.querySelector('i[style*="ff211f"]').parentElement.hidden=!$('edge').checked;schedule()}
+function saveAppearance(){
+ applyAppearance();
+ try{localStorage.setItem(storageKey,JSON.stringify({tones:{litOuter:+$('litOuter').value,litInner:+$('litInner').value},outerBasis:$('outerBasis').checked,innerBasis:$('innerBasis').checked,gridOn:$('gridOn').checked,farTransparency:+$('farTransparency').value,...grid,edge:$('edge').checked,horizon:$('horizon').checked}))}catch{}
+}
+for(const key of ['litOuter','litInner'])$(key).oninput=saveAppearance;
+for(const id of ['gridOn','edge','horizon','outerBasis','innerBasis'])$(id).onchange=saveAppearance;
+for(const key of Object.keys(grid)){
+ const input=$(key);
+ input.oninput=()=>{if(input.value!==''&&input.validity.valid){grid[key]=input.valueAsNumber;saveAppearance()}};
+ input.onchange=()=>{input.value=grid[key]};
+}
+applyAppearance();
+if(gl){try{init();new ResizeObserver(schedule).observe(canvas);schedule()}catch(e){$('err').textContent=e.message}}else $('err').textContent='This 3D view requires a browser with WebGL support.';
+async function paintSvg(ctx,element,x,y,w,h,styles=''){
+ const svg=element.cloneNode(true);
+ svg.removeAttribute('style');svg.setAttribute('width',w);svg.setAttribute('height',h);
+ svg.setAttribute('color','#303030');
+ if(styles){const style=document.createElementNS('http://www.w3.org/2000/svg','style');style.textContent=styles;svg.prepend(style)}
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+ try{const img=new Image();img.src=url;await img.decode();ctx.drawImage(img,x,y,w,h)}finally{URL.revokeObjectURL(url)}
+}
+// Single-page PDF with a JPEG figure. All stream offsets are byte offsets.
+function figurePdf(jpeg,w,h,pw=595,ph=842){
+ const enc=new TextEncoder(),parts=[],offsets=[0];let size=0;
+ function add(v){const bytes=typeof v==='string'?enc.encode(v):v;parts.push(bytes);size+=bytes.length}
+ function obj(n,body){offsets[n]=size;add(n+' 0 obj\n');add(body);add('\nendobj\n')}
+ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Figure 4 0 R >> >> /Contents 5 0 R >>');
+ offsets[4]=size;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');add(jpeg);add('\nendstream\nendobj\n');
+ const stream='q\n'+pw+' 0 0 '+ph+' 0 0 cm\n/Figure Do\nQ\n';obj(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+ const start=size;add('xref\n0 6\n0000000000 65535 f \n');for(const offset of offsets.slice(1))add(String(offset).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})
+}
+// NumPy v1 arrays in an uncompressed ZIP archive; no external library or network.
+function numpyFile(data,shape){
+ const dtype=data instanceof Float64Array?'<f8':data instanceof Float32Array?'<f4':data instanceof Int32Array?'<i4':'|u1';
+ const tuple='('+shape.join(', ')+(shape.length===1?',':'')+')';
+ let header="{'descr': '"+dtype+"', 'fortran_order': False, 'shape': "+tuple+", }";
+ header+=' '.repeat((16-(10+header.length+1)%16)%16)+'\n';
+ const h=new TextEncoder().encode(header),result=new Uint8Array(10+h.length+data.byteLength);
+ result.set([147,78,85,77,80,89,1,0,h.length&255,h.length>>8]);result.set(h,10);
+ result.set(new Uint8Array(data.buffer,data.byteOffset,data.byteLength),10+h.length);
+ return result;
+}
+function numpyArchive(files){
+ const encode=new TextEncoder(),chunks=[],central=[];let offset=0;
+ const crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+ function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+ function add(bytes){chunks.push(bytes);offset+=bytes.length}
+ function record(length){return new DataView(new ArrayBuffer(length))}
+ for(const [filename,bytes] of files){
+   const name=encode.encode(filename),crc=crc32(bytes),start=offset;
+   const local=record(30);local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint32(14,crc,true);local.setUint32(18,bytes.length,true);local.setUint32(22,bytes.length,true);local.setUint16(26,name.length,true);
+   add(new Uint8Array(local.buffer));add(name);add(bytes);
+   const dir=record(46);dir.setUint32(0,0x02014b50,true);dir.setUint16(4,20,true);dir.setUint16(6,20,true);dir.setUint32(16,crc,true);dir.setUint32(20,bytes.length,true);dir.setUint32(24,bytes.length,true);dir.setUint16(28,name.length,true);dir.setUint32(42,start,true);
+   central.push(new Uint8Array(dir.buffer),name);
+ }
+ const centralStart=offset;for(const part of central)add(part);
+ const end=record(22);end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,offset-centralStart,true);end.setUint32(16,centralStart,true);add(new Uint8Array(end.buffer));
+ return new Blob(chunks,{type:'application/octet-stream'});
+}
+// Per-pixel LOS z-buffer in the same sky projection as sky_*_rgba.
+// Empty pixels remain -Infinity; the Python overlay uses this directly.
+function skyDepthImage(width,height,auPerPixel,surfaces,nearOnly){
+ const depth=new Float32Array(width*height);depth.fill(-Infinity);
+ const owner=new Uint8Array(width*height);
+ const pixel=(v,i)=>[width/2-v[i*3+1]/auPerPixel,height/2-v[i*3]/auPerPixel,v[i*3+2]];
+ for(let surfaceIndex=0;surfaceIndex<surfaces.length;surfaceIndex++){
+  const {points,nr,nphi,near}=surfaces[surfaceIndex];
+   for(let face=0;face<2;face++)for(let j=0;j<nr-1;j++)for(let k=0;k<nphi-1;k++){
+     const a=(face*nr+j)*nphi+k,b=a+nphi,c=b+1,d=a+1;
+     for(const ids of [[a,b,c],[a,c,d]]){
+       if(nearOnly&&near&&!(near[ids[0]]&&near[ids[1]]&&near[ids[2]]))continue;
+       const [x0,y0,z0]=pixel(points,ids[0]),[x1,y1,z1]=pixel(points,ids[1]),[x2,y2,z2]=pixel(points,ids[2]);
+       const det=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0);
+       if(Math.abs(det)<1e-8)continue;
+       const left=Math.max(0,Math.floor(Math.min(x0,x1,x2))),right=Math.min(width,Math.ceil(Math.max(x0,x1,x2))+1);
+       const top=Math.max(0,Math.floor(Math.min(y0,y1,y2))),bottom=Math.min(height,Math.ceil(Math.max(y0,y1,y2))+1);
+       for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+         const qx=x+.5-x0,qy=y+.5-y0;
+         const u=(qx*(y2-y0)-qy*(x2-x0))/det,v=(qy*(x1-x0)-qx*(y1-y0))/det;
+         if(u<0||v<0||u+v>1)continue;
+         const index=y*width+x,z=z0+u*(z1-z0)+v*(z2-z0);
+         if(z>depth[index]){depth[index]=z;owner[index]=surfaceIndex*2+face+1}
+       }
+     }
+   }
+ }
+ depth.owner=owner;
+ return depth;
+}
+function visibleSkySegments(segments,regionMask,selectNear,depth,width,height,auPerPixel){
+ const out=[];
+ for(let i=0;i<segments.length/6;i++){
+   if(regionMask&&!!regionMask[i]!==selectNear)continue;
+   const start=i*6,dx=-(segments[start+4]-segments[start+1])/auPerPixel;
+   const dy=-(segments[start+3]-segments[start])/auPerPixel;
+   const count=Math.max(2,Math.ceil(Math.hypot(dx,dy)*2)+1);
+   let run=-1;
+   function point(t){return [0,1,2].map(q=>segments[start+q]+t*(segments[start+3+q]-segments[start+q]))}
+   function finish(last){if(run>=0&&last>run){out.push(...point(run/(count-1)),...point(last/(count-1)))}run=-1}
+   for(let step=0;step<count;step++){
+     const t=step/(count-1),north=segments[start]+t*(segments[start+3]-segments[start]);
+     const east=segments[start+1]+t*(segments[start+4]-segments[start+1]);
+     const z=segments[start+2]+t*(segments[start+5]-segments[start+2]);
+     const x=Math.floor(width/2-east/auPerPixel),y=Math.floor(height/2-north/auPerPixel);
+     const front=x>=0&&x<width&&y>=0&&y<height?depth[y*width+x]:-Infinity;
+     const visible=Number.isFinite(front)&&z>=front-.08;
+     if(visible){if(run<0)run=step}
+     else finish(step-1);
+   }
+   finish(count-1);
+ }
+ return new Float64Array(out);
+}
+let cachedCurveGeometry=null,cachedCurveKey='';
+function sharedCurveGeometry(forExport=false){
+ const key=JSON.stringify([forExport,p,grid.rings,grid.angleStep,+$('litOuter').value,+$('litInner').value]);
+ if(key===cachedCurveKey&&cachedCurveGeometry)return cachedCurveGeometry;
+ const nr=257,nphi=721,ni=129,nphiInner=361,taumax=2*Math.PI;
+ const A=Float64Array.from({length:nr},(_,j)=>p.Re+(p.Ro-p.Re)*j/(nr-1));
+ const phi=Float64Array.from({length:nphi},(_,j)=>taumax*j/(nphi-1));
+ const Ri=Float64Array.from({length:ni},(_,j)=>p.Ri*(.025/.265+(1-.025/.265)*j/(ni-1)));
+ const phiI=Float64Array.from({length:nphiInner},(_,j)=>taumax*j/(nphiInner-1));
+ const outer=forExport?new Float64Array(2*nr*nphi*3):null,innerSurface=forExport?new Float64Array(2*ni*nphiInner*3):null;
+ const outerColor=forExport?new Uint8Array(2*nr*nphi*4):null,outerBothColor=forExport?new Uint8Array(2*nr*nphi*4):null,innerColor=forExport?new Uint8Array(2*ni*nphiInner*4):null;
+ const litOuter=+$('litOuter').value/100,litInner=+$('litInner').value/100;
+ function grayPixel(array,index,tone){const color=Math.round(255*Math.max(0,Math.min(1,tone)));array.set([color,color,color,255],4*index)}
+ const shadow=forExport?new Uint8Array(2*nr*nphi):null,far=forExport?new Uint8Array(2*nr*nphi):null,near=forExport?new Uint8Array(2*nr*nphi):null;
+ const shadowSegments=[],shadowBoundaryNear=[],horizonSegments=[];
+ const [L,M,N]=basis(p.io,p.po),[Li,Mi,Ni]=basis(p.ii,p.pi);
+ const centerOffset=outerCenter(),e=outerEcc(),eccFactor=1-e*e,omega=p.w*rad,limit=p.hr/Math.hypot(1,p.hr);
+ const powerSpan=p.Rc**p.a-p.Re**p.a;
+ const outerAt=(face,j,k)=>((face*nr+j)*nphi+k);
+ function xyz(radius,height,angle,l,m,n){const c=Math.cos(angle),sin=Math.sin(angle);return [0,1,2].map(q=>radius*(c*l[q]+sin*m[q])+height*n[q])}
+ function outerXYZ(radius,height,angle){return xyz(radius,height,angle,L,M,N).map((v,i)=>v+centerOffset[i])}
+ if(forExport)for(let face=0;face<2;face++)for(let j=0;j<nr;j++){
+   const a=A[j],power=Math.max(0,(a**p.a-p.Re**p.a)/powerSpan);
+   const h=p.Hc*power**(p.b/p.a)*(face===0?1:-1);
+   const derivative=p.Hc*p.b*a**(p.a-1)/powerSpan*Math.max(power,1e-30)**(p.b/p.a-1);
+   const hPrime=Math.min(1e15,derivative),denom=Math.max(1,hPrime);
+   for(let k=0;k<nphi;k++){
+     const angle=phi[k],radius=a*eccFactor/(1+e*Math.cos(angle-omega));
+     const v=outerXYZ(radius,h,angle),idx=outerAt(face,j,k),mag=Math.hypot(...v);
+     outer.set(v,idx*3);
+     const value=Math.abs((v[0]*Ni[0]+v[1]*Ni[1]+v[2]*Ni[2])/mag)-limit;
+     shadow[idx]=value<=0?1:0;
+     const facing=((face===0?1:-1)*eccFactor*N[2]-hPrime*M[2]*(Math.sin(angle)+e*Math.sin(omega)))/denom;
+     far[idx]=facing<0?1:0;near[idx]=far[idx]?0:1;
+     const fraction=j/(nr-1),radialTone=(.24*Math.sqrt(fraction)+.70*fraction**3.5)/.94;
+     const tone=shadow[idx]?.02:.98+(litOuter-.98)*radialTone;
+     grayPixel(outerColor,idx,tone);
+     grayPixel(outerBothColor,idx,far[idx]?.55+.45*tone:tone);
+   }
+ }
+ if(forExport)for(let face=0;face<2;face++)for(let j=0;j<ni;j++)for(let k=0;k<nphiInner;k++){
+   const radius=Ri[j],v=xyz(radius,(face===0?1:-1)*p.hr*radius,phiI[k],Li,Mi,Ni);
+   const idx=(face*ni+j)*nphiInner+k;innerSurface.set(v,idx*3);grayPixel(innerColor,idx,.98+(litInner-.98)*j/(ni-1));
+ }
+ // At fixed A, the shadow-cone intersection with an eccentric ring is a
+ // quartic in t = tan(phi_o/2). Solve its real roots instead of tracing a
+ // contour through the angular surface mesh.
+ // Ferrari's factorization gives the real roots of the quartic. Work in
+ // |t| <= 1 (and solve the reciprocal polynomial for |t| >= 1) to avoid
+ // very large half-angle coordinates near phi_o = pi.
+ function closedFormRealRoots(coeff){
+   const scale=Math.max(...coeff.map(Math.abs));
+   if(!scale)return [];
+   coeff=coeff.map(v=>v/scale);
+   while(coeff.length>1&&Math.abs(coeff.at(-1))<1e-13)coeff.pop();
+   const quadratic=(a,b,c)=>{
+     if(Math.abs(a)<1e-14)return Math.abs(b)<1e-14?[]:[-c/b];
+     const discriminant=b*b-4*a*c;
+     if(discriminant < -1e-13*Math.max(1,b*b,Math.abs(4*a*c)))return [];
+     const root=Math.sqrt(Math.max(0,discriminant));
+     return [(-b-root)/(2*a),(-b+root)/(2*a)];
+   };
+   const cubic=(a,b,c,d)=>{
+     const P=c/a-b*b/(3*a*a),Q=2*b*b*b/(27*a*a*a)-b*c/(3*a*a)+d/a;
+     const discriminant=(Q/2)**2+(P/3)**3,shift=-b/(3*a);
+     if(discriminant>=0){const root=Math.sqrt(discriminant);return [Math.cbrt(-Q/2+root)+Math.cbrt(-Q/2-root)+shift]}
+     const amplitude=2*Math.sqrt(-P/3),angle=Math.acos(Math.max(-1,Math.min(1,3*Q/(P*amplitude))))/3;
+     return [0,1,2].map(k=>amplitude*Math.cos(angle-2*Math.PI*k/3)+shift);
+   };
+   let roots=[];
+   if(coeff.length===2)roots=[-coeff[0]/coeff[1]];
+   if(coeff.length===3)roots=quadratic(coeff[2],coeff[1],coeff[0]);
+   if(coeff.length===4)roots=cubic(coeff[3],coeff[2],coeff[1],coeff[0]);
+   if(coeff.length===5){
+     const [d,c,b,a]=coeff.slice(0,4).map(v=>v/coeff[4]);
+     const P=b-3*a*a/8,Q=c-a*b/2+a*a*a/8;
+     const R=d-a*c/4+a*a*b/16-3*a**4/256;
+     if(Math.abs(Q)<1e-14*Math.max(1,Math.abs(P),Math.abs(R))){
+       for(const z of quadratic(1,P,R))if(z>=-1e-12){const y=Math.sqrt(Math.max(0,z));roots.push(y-a/4,-y-a/4)}
+     }else{
+       const z=cubic(1,2*P,P*P-4*R,-Q*Q).filter(v=>v>1e-14).sort((x,y)=>y-x)[0];
+       if(z!==undefined){
+         const u=Math.sqrt(z),left=(P+z-Q/u)/2,right=(P+z+Q/u)/2;
+         roots.push(...quadratic(1,u,left).map(y=>y-a/4));
+         roots.push(...quadratic(1,-u,right).map(y=>y-a/4));
+       }
+     }
+   }
+   return roots.filter(x=>Number.isFinite(x)&&x>=-1-1e-9&&x<=1+1e-9)
+     .map(x=>Math.max(-1,Math.min(1,x))).sort((x,y)=>x-y)
+     .filter((x,i,all)=>i===0||x-all[i-1]>1e-7);
+ }
+ function isolatedRealRoots(coeff){
+   const scale=Math.max(1,...coeff.map(Math.abs));
+   while(coeff.length>1&&Math.abs(coeff.at(-1))<1e-13*scale)coeff.pop();
+   const evalAt=x=>coeff.reduceRight((v,c)=>v*x+c,0);
+   if(coeff.length===1)return [];
+   if(coeff.length===2){const x=-coeff[0]/coeff[1];return x>=-1&&x<=1?[x]:[]}
+   const derivative=coeff.slice(1).map((v,i)=>v*(i+1));
+   const stops=[-1,...isolatedRealRoots(derivative),1].sort((a,b)=>a-b);
+   const roots=[];
+   for(const x of stops)if(Math.abs(evalAt(x))<1e-11*scale&&roots.every(r=>Math.abs(r-x)>1e-7))roots.push(x);
+   for(let i=0;i<stops.length-1;i++){
+     let lo=stops[i],hi=stops[i+1],fl=evalAt(lo),fh=evalAt(hi);
+     if(fl*fh>=0)continue;
+     for(let n=0;n<52;n++){const mid=(lo+hi)/2,fm=evalAt(mid);if(fl*fm<=0){hi=mid;fh=fm}else{lo=mid;fl=fm}}
+     const root=(lo+hi)/2;if(roots.every(r=>Math.abs(r-root)>1e-7))roots.push(root);
+   }
+   return roots.sort((a,b)=>a-b);
+ }
+ function realRootsOnUnitInterval(coeff){
+   const isolated=isolatedRealRoots([...coeff]);
+   const scale=Math.max(1,...coeff.map(Math.abs));
+   const value=x=>coeff.reduceRight((v,c)=>v*x+c,0);
+   const derivative=coeff.slice(1).map((v,i)=>v*(i+1));
+   const candidates=closedFormRealRoots(coeff).map(seed=>{
+     let x=seed;
+     for(let i=0;i<5;i++){
+       const slope=derivative.reduceRight((v,c)=>v*x+c,0);
+       if(Math.abs(slope)<1e-13*scale)break;
+       const next=x-value(x)/slope;
+       if(next< -1-1e-8||next>1+1e-8)break;
+       x=next;
+     }
+     return x;
+   }).sort((a,b)=>a-b);
+   if(candidates.length!==isolated.length||candidates.some((x,i)=>
+     Math.abs(value(x))>1e-9*scale||Math.abs(x-isolated[i])>1e-4))return isolated;
+   return candidates;
+ }
+ const mul=(a,b)=>{const out=Array(a.length+b.length-1).fill(0);a.forEach((v,i)=>b.forEach((w,j)=>out[i+j]+=v*w));return out};
+ function boundaryAngles(a,h){
+   const q=[1+e*Math.cos(omega),2*e*Math.sin(omega),1-e*Math.cos(omega)];
+   const semi=a*eccFactor;
+   const coefficients=[0,1,2].map(j=>[0,1,2].map(i=>
+     semi*((j===0?1:j===2?-1:0)*L[i]+(j===1?2:0)*M[i])+(h*N[i]+centerOffset[i])*q[j]));
+   const dotPolynomial=[0,0,0,0,0];
+   for(let j=0;j<3;j++)for(let k=0;k<3;k++)dotPolynomial[j+k]+=dot3(coefficients[j],coefficients[k]);
+   const b=coefficients.map(v=>dot3(v,Ni)),b2=mul(b,b);
+   const poly=b2.map((v,i)=>v-limit*limit*dotPolynomial[i]);
+   const roots=[...realRootsOnUnitInterval(poly),...realRootsOnUnitInterval([...poly].reverse()).filter(x=>Math.abs(x)>1e-10).map(x=>1/x)];
+   if(Math.abs(poly[4])<1e-11*Math.max(1,...poly.map(Math.abs)))roots.push(Infinity);
+   return roots.map(t=>t===Infinity?Math.PI:(2*Math.atan(t)+taumax)%taumax)
+     .sort((x,y)=>x-y).filter((x,i,arr)=>i===0||x-arr[i-1]>1e-6);
+ }
+ const heightAt=a=>p.Hc*Math.max(0,(a**p.a-p.Re**p.a)/powerSpan)**(p.b/p.a);
+ const radiusAtHeight=h=>(p.Re**p.a+powerSpan*(h/p.Hc)**(p.a/p.b))**(1/p.a);
+ const curveA=Float64Array.from({length:nr},(_,j)=>radiusAtHeight(heightAt(p.Ro)*j/(nr-1)));
+ const shadowExtent=p.Ro*(1+e);
+ const shadowMaxChord=shadowExtent/100,shadowMaxDeviation=shadowExtent/5000;
+ function boundaryPoint(a,phi,face){
+   const r=a*eccFactor/(1+e*Math.cos(phi-omega));
+   return outerXYZ(r,(face===0?1:-1)*heightAt(a),phi);
+ }
+ function appendBoundary(a0,phi0,a1,phi1,face,depth=0){
+   const v0=boundaryPoint(a0,phi0,face),v1=boundaryPoint(a1,phi1,face);
+   const chord=Math.hypot(...v0.map((v,i)=>v-v1[i]));
+   const midA=radiusAtHeight((heightAt(a0)+heightAt(a1))/2),expected=phi0+Math.atan2(Math.sin(phi1-phi0),Math.cos(phi1-phi0))/2;
+   const choices=boundaryAngles(midA,(face===0?1:-1)*heightAt(midA));
+   const middle=choices.map(phi=>[Math.abs(Math.atan2(Math.sin(phi-expected),Math.cos(phi-expected))),phi]).sort((a,b)=>a[0]-b[0])[0];
+   if(!middle||middle[0]>.3)return;
+   const vm=boundaryPoint(midA,middle[1],face);
+   const deviation=Math.hypot(...vm.map((v,i)=>v-(v0[i]+v1[i])/2));
+   if((chord>shadowMaxChord||deviation>shadowMaxDeviation)&&depth<13){
+     appendBoundary(a0,phi0,midA,middle[1],face,depth+1);
+     appendBoundary(midA,middle[1],a1,phi1,face,depth+1);
+     return;
+   }
+   if(chord>shadowMaxChord*2||deviation>shadowMaxDeviation*4)return;
+   shadowSegments.push(...v0,...v1);
+   const midPhi=expected;
+   const midPower=Math.max(0,(midA**p.a-p.Re**p.a)/powerSpan);
+   const slope=p.Hc*p.b*midA**(p.a-1)/powerSpan*Math.max(midPower,1e-30)**(p.b/p.a-1);
+   const facing=(face===0?1:-1)*eccFactor*N[2]-slope*M[2]*(Math.sin(midPhi)+e*Math.sin(omega));
+   shadowBoundaryNear.push(facing>=0?1:0);
+ }
+ function boundaryTip(insideA,outsideA,face,minCount){
+   const sign=face===0?1:-1;
+   let inside=insideA,outside=outsideA;
+   for(let i=0;i<32;i++){
+     const middle=(inside+outside)/2;
+     if(boundaryAngles(middle,sign*heightAt(middle)).length>=minCount)inside=middle;
+     else outside=middle;
+   }
+   return {a:inside,angles:boundaryAngles(inside,sign*heightAt(inside))};
+ }
+ // In the circular, coplanar limit every azimuth is a boundary root at
+ // H(A) = h_r A; the azimuth quartic vanishes identically there.
+ const alignedCircular=e<1e-10&&Math.hypot(...centerOffset)<1e-10&&Math.abs(Math.abs(dot3(Ni,N))-1)<1e-10;
+ if(alignedCircular){
+   const level=a=>heightAt(a)-p.hr*a;
+   let lo=p.Re,fl=level(lo);
+   for(let j=1;j<=512;j++){
+     const hi=p.Re+(p.Ro-p.Re)*j/512,fh=level(hi);
+     if(fl*fh<=0){
+       let left=lo,right=hi,leftValue=fl;
+       for(let k=0;k<48;k++){const mid=(left+right)/2,fm=level(mid);if(leftValue*fm<=0)right=mid;else{left=mid;leftValue=fm}}
+       const root=(left+right)/2;
+       const power=(root**p.a-p.Re**p.a)/powerSpan;
+       const slope=p.Hc*p.b*root**(p.a-1)/powerSpan*Math.max(power,1e-30)**(p.b/p.a-1);
+       for(let face=0;face<2;face++)for(let k=0;k<720;k++){
+         const angle=taumax*k/720,v0=boundaryPoint(root,angle,face),v1=boundaryPoint(root,taumax*(k+1)/720,face);
+         shadowSegments.push(...v0,...v1);
+         shadowBoundaryNear.push(((face===0?1:-1)*N[2]-slope*M[2]*Math.sin(angle+Math.PI/720))>=0?1:0);
+       }
+     }
+     lo=hi;fl=fh;
+   }
+ }
+ if(!alignedCircular)for(let face=0;face<2;face++){
+   let previous=[];
+   for(let j=0;j<nr;j++){
+     const a=curveA[j],h=(face===0?1:-1)*heightAt(a);
+     const current=boundaryAngles(a,h);
+     const candidates=[];
+     for(let i=0;i<previous.length;i++)for(let k=0;k<current.length;k++){
+       const distance=Math.abs(Math.atan2(Math.sin(current[k]-previous[i]),Math.cos(current[k]-previous[i])));
+       candidates.push([distance,i,k]);
+     }
+     candidates.sort((x,y)=>x[0]-y[0]);const usedPrev=new Set(),usedCurrent=new Set();
+     for(const [distance,i,k] of candidates){
+       if(usedPrev.has(i)||usedCurrent.has(k)||distance>.7)continue;
+       usedPrev.add(i);usedCurrent.add(k);
+       appendBoundary(curveA[j-1],previous[i],a,current[k],face);
+     }
+     if(j>0&&previous.length!==current.length){
+       const disappearing=previous.length>current.length;
+       const source=disappearing?previous:current;
+       const used=disappearing?usedPrev:usedCurrent;
+       const remaining=source.filter((_,i)=>!used.has(i));
+       const tip=disappearing?boundaryTip(curveA[j-1],a,face,previous.length)
+         :boundaryTip(a,curveA[j-1],face,current.length);
+       // Roots are born or lost in pairs at a tangency. Join each pair at
+       // the limiting azimuth rather than ending both branches early.
+       while(remaining.length>=2){
+         const angle=remaining.shift();
+         let nearest=0,best=Infinity;
+         for(let k=0;k<remaining.length;k++){
+           const d=Math.abs(Math.atan2(Math.sin(remaining[k]-angle),Math.cos(remaining[k]-angle)));
+           if(d<best){best=d;nearest=k}
+         }
+         const other=remaining.splice(nearest,1)[0];
+         const center=angle+Math.atan2(Math.sin(other-angle),Math.cos(other-angle))/2;
+         const choices=tip.angles.map(phi=>[Math.abs(Math.atan2(Math.sin(phi-center),Math.cos(phi-center))),phi]).sort((x,y)=>x[0]-y[0]);
+         if(!choices.length||choices[0][0]>.7)continue;
+         const phiTip=choices.length>1&&choices[1][0]<.15
+           ?choices[0][1]+Math.atan2(Math.sin(choices[1][1]-choices[0][1]),Math.cos(choices[1][1]-choices[0][1]))/2:choices[0][1];
+         for(const phi of [angle,other]){
+           if(disappearing)appendBoundary(curveA[j-1],phi,tip.a,phiTip,face);
+           else appendBoundary(tip.a,phiTip,a,phi,face);
+         }
+       }
+     }
+     previous=current;
+   }
+ }
+ horizonSegments.push(...horizonCurveSegments());
+ // Match the shader's grid isolines in uv, rather than rounding mesh indices.
+ function gridSegments(kind){
+   const segments=[],nearSegments=[],pathOffsets=[0];
+   const isOuter=kind==='outer',angularSamples=720,radialSamples=256;
+   function sample(face,fraction,angle){
+     if(!isOuter){const radius=p.Ri*(.025/.265+(1-.025/.265)*fraction);return xyz(radius,(face===0?1:-1)*p.hr*radius,angle,Li,Mi,Ni)}
+     const a=p.Re+(p.Ro-p.Re)*fraction;
+     const power=Math.max(0,(a**p.a-p.Re**p.a)/powerSpan);
+     const h=p.Hc*power**(p.b/p.a);
+     const radius=a*eccFactor/(1+e*Math.cos(angle-omega));
+     return outerXYZ(radius,(face===0?1:-1)*h,angle);
+   }
+   function isNear(face,fraction,angle){
+     if(!isOuter)return true;
+     const a=p.Re+(p.Ro-p.Re)*fraction;
+     const power=Math.max(0,(a**p.a-p.Re**p.a)/powerSpan);
+     const derivative=p.Hc*p.b*a**(p.a-1)/powerSpan*Math.max(power,1e-30)**(p.b/p.a-1);
+     return (face===0?1:-1)*eccFactor*N[2]-Math.min(1e15,derivative)*M[2]*(Math.sin(angle)+e*Math.sin(omega))>=0;
+   }
+   function append(face,f0,a0,f1,a1){
+     segments.push(...sample(face,f0,a0),...sample(face,f1,a1));
+     if(isOuter)nearSegments.push(isNear(face,(f0+f1)/2,(a0+a1)/2)?1:0);
+   }
+   for(let face=0;face<2;face++){
+     for(let ring=0;ring<=grid.rings;ring++){
+       // The outer equator is one shared ring, not two coincident lines.
+       if(isOuter&&face===1&&ring===0)continue;
+       const f=ring/grid.rings;
+       for(let k=0;k<angularSamples;k++)append(face,f,2*Math.PI*k/angularSamples,f,2*Math.PI*(k+1)/angularSamples);
+       pathOffsets.push(segments.length/6);
+     }
+     for(let degree=0;degree<360;degree+=grid.angleStep){
+       const a=degree*rad;
+       for(let j=0;j<radialSamples;j++)append(face,j/radialSamples,a,(j+1)/radialSamples,a);
+       pathOffsets.push(segments.length/6);
+     }
+   }
+   return {segments:new Float64Array(segments),near:new Uint8Array(nearSegments),pathOffsets:new Int32Array(pathOffsets)};
+ }
+ const outerGrid=gridSegments('outer'),innerGrid=gridSegments('inner');
+ // The actual vertex-grid positions supplied to the WebGL surface shader.
+ // Outer: 224 signed-height rows (112 per face), 512 azimuth steps.
+ // Inner: 112 radial rows, 512 azimuth steps per face.
+ const renderRows=113,renderCols=513;
+ const renderOuter=forExport?new Float64Array(2*renderRows*renderCols*3):null;
+ const renderInner=forExport?new Float64Array(2*renderRows*renderCols*3):null;
+ const hout=p.Hc*((p.Ro**p.a-p.Re**p.a)/powerSpan)**(p.b/p.a);
+ const innerPower=(p.Re/p.Rc)**p.a;
+ if(forExport)for(let face=0;face<2;face++)for(let j=0;j<renderRows;j++)for(let k=0;k<renderCols;k++){
+   const t=j/(renderRows-1),angle=2*Math.PI*k/(renderCols-1);
+   const h=hout*t**Math.max(1,p.b/p.a);
+   const term=p.Rc*Math.max(h/p.Hc,0)**(1/Math.max(p.b,.0001));
+   const scaleA=Math.max(p.Re,term);
+   const a=scaleA*((p.Re/scaleA)**p.a+(1-innerPower)*(term/scaleA)**p.a)**(1/p.a);
+   const radius=a*eccFactor/(1+e*Math.cos(angle-omega));
+   const idx=((face*renderRows+j)*renderCols+k)*3;
+   renderOuter.set(outerXYZ(radius,(face===0?1:-1)*h,angle),idx);
+   const ri=p.Ri*(.025/.265+(1-.025/.265)*t);
+   renderInner.set(xyz(ri,(face===0?1:-1)*p.hr*ri,angle,Li,Mi,Ni),idx);
+ }
+ cachedCurveKey=key;
+ cachedCurveGeometry={nr,nphi,ni,nphiInner,A,phi,Ri,phiI,outer,innerSurface,outerColor,outerBothColor,innerColor,shadow,far,near,L,M,N,Li,Mi,Ni,shadowSegments,shadowBoundaryNear,horizonSegments,outerGrid,innerGrid,renderRows,renderCols,renderOuter,renderInner};
+ return cachedCurveGeometry;
+}
+function makeGeometryArchive(){
+ if(!Object.values(p).every(Number.isFinite)||p.Re>=p.Ro||p.Re>=p.Rc)throw Error('Check disk parameters before exporting arrays.');
+ const {nr,nphi,ni,nphiInner,A,phi,Ri,phiI,outer,innerSurface,outerColor,outerBothColor,innerColor,shadow,far,near,L,M,N,Li,Mi,Ni,shadowSegments,shadowBoundaryNear,horizonSegments,outerGrid,innerGrid,renderRows,renderCols,renderOuter,renderInner}=sharedCurveGeometry(true);
+ const skyBoth=skySurfaceImage('both'),skyNear=skySurfaceImage('near'),skyOpaque=skySurfaceImage('opaque'),skyFar=skySurfaceImage('far-mask');
+ if(skyBoth.width!==skyNear.width||skyBoth.height!==skyNear.height||skyBoth.width!==skyOpaque.width||skyBoth.height!==skyOpaque.height)throw Error('Sky view dimensions changed during export.');
+ const surfaces=[{points:outer,nr,nphi,near},{points:innerSurface,nr:ni,nphi:nphiInner}];
+ const depthBoth=skyDepthImage(skyBoth.width,skyBoth.height,skyBoth.auPerPixel,surfaces,false);
+ // Near-only colors still use the full opaque outer surface for occlusion.
+ const depthNear=skyDepthImage(skyNear.width,skyNear.height,skyNear.auPerPixel,surfaces,false);
+ const metadata={format:'Disk Shadow Viewer geometry v28',viewer_version:'v0.3.0',outer_geometry_mode:p.outerMode?'circular_offset':'eccentric_focus',outer_center_au:outerCenter(),units:'au',coordinates:['north','east','line_of_sight_toward_observer'],sky_image_mapping:'x=-east, y=north (up)',sky_image_shape:[skyBoth.height,skyBoth.width,4],far_side_transparency:+$('farTransparency').value,sky_au_per_pixel:skyBoth.auPerPixel,sky_pixel_center_xy:[skyBoth.width/2,skyBoth.height/2],sky_surface_owner:'0=background, 1=outer upper, 2=outer lower, 3=inner upper, 4=inner lower; frontmost surface at each sky pixel',sky_image_note:'sky_near_rgba has far transparency 1; sky_far_opaque_rgba has far transparency 0; sky_far_only_rgba is the far-only surface on white and sky_far_surface_coverage its alpha footprint; the live WebGL canvas blends far-side pixels after opaque geometry and retains alpha over a transparent canvas; NPZ RGB images are composited on white for reproducible plotting; sky_both_rgba uses the current far_side_transparency. Interpolate the first two RGB images to set transparency in Python. White-background disk-surface images without grid, boundary, horizon or star; sky_near_surface_mask and sky_both_surface_mask identify rendered surface pixels; sky_*_surface_coverage stores 2x2 subpixel coverage (uint8, 0-255), including the inner disk',sky_depth_note:'sky_near_depth_au and sky_both_depth_au contain the full occluding surface (including hidden far patches), float32 LOS depth, +LOS toward observer, -Infinity outside',face_index:['upper (+H or +h_r R_i)','lower (-H or -h_r R_i)'],sampling:'outer_surface_au is the dense analysis mesh; render_outer_mesh_au and render_inner_mesh_au use the WebGL vertex shader row/angle parameters (seam endpoint duplicated)',mask_values:'1=true, 0=false',shadow_mask:'geometric shadow on each outer surface',far_mask:'far side of local horizon on each outer surface',near_mask:'near side of local horizon on each outer surface',shadow_boundary_near_mask:'1 for a shadow boundary segment on the near side of the horizon, 0 for far side',surface_colors:'RGBA uint8 per 3D surface point, excluding grid and red/blue curves; outer_surface_both_rgba applies the same far-side white blending as Near and far view',grid_segments:'The exact 3D centerline arrays passed to drawSharedCurves for WebGL display; grid_path_offsets index the first segment of each continuous ring or spoke; [segment,endpoint,north/east/line_of_sight] in au',segments:'[segment, endpoint, north/east/line_of_sight] in au; shadow boundary roots solve the eccentric-ring quartic; the same adaptive 3D segments are used for the WebGL red lines and NPZ export; horizon segments use the analytic surface-normal condition',inner_surface:'opaque schematic inner disk sampled at the same radial range as the WebGL view; displayed outer radius does not change shadow boundary',parameters:{...p},orientation_mode:$('orientationMode').value};
+ const entries=[];
+ function array(name,data,shape){entries.push([name+'.npy',numpyFile(data,shape)])}
+ array('outer_A_au',A,[nr]);array('outer_phi_rad',phi,[nphi]);array('inner_R_au',Ri,[ni]);array('inner_phi_rad',phiI,[nphiInner]);
+ array('outer_surface_au',outer,[2,nr,nphi,3]);array('inner_surface_au',innerSurface,[2,ni,nphiInner,3]);
+ array('render_outer_mesh_au',renderOuter,[2,renderRows,renderCols,3]);array('render_inner_mesh_au',renderInner,[2,renderRows,renderCols,3]);
+ array('outer_surface_rgba',outerColor,[2,nr,nphi,4]);array('outer_surface_both_rgba',outerBothColor,[2,nr,nphi,4]);array('inner_surface_rgba',innerColor,[2,ni,nphiInner,4]);
+ array('star_position_au',new Float64Array([0,0,0]),[3]);array('outer_basis_vectors',new Float64Array([L,M,N].flat()),[3,3]);array('inner_basis_vectors',new Float64Array([Li,Mi,Ni].flat()),[3,3]);
+ array('outer_shadow_mask',shadow,[2,nr,nphi]);array('outer_far_mask',far,[2,nr,nphi]);array('outer_near_mask',near,[2,nr,nphi]);
+ array('sky_both_rgba',skyBoth.rgba,[skyBoth.height,skyBoth.width,4]);array('sky_near_rgba',skyNear.rgba,[skyNear.height,skyNear.width,4]);
+ array('sky_far_opaque_rgba',skyOpaque.rgba,[skyOpaque.height,skyOpaque.width,4]);
+ array('sky_far_only_rgba',skyFar.rgba,[skyFar.height,skyFar.width,4]);
+ array('sky_far_surface_coverage',skyFar.coverage,[skyFar.height,skyFar.width]);
+ array('sky_both_surface_mask',skyBoth.mask,[skyBoth.height,skyBoth.width]);array('sky_near_surface_mask',skyNear.mask,[skyNear.height,skyNear.width]);
+ array('sky_both_surface_coverage',skyBoth.coverage,[skyBoth.height,skyBoth.width]);array('sky_near_surface_coverage',skyNear.coverage,[skyNear.height,skyNear.width]);
+ array('sky_both_depth_au',depthBoth,[skyBoth.height,skyBoth.width]);array('sky_near_depth_au',depthNear,[skyNear.height,skyNear.width]);
+ array('sky_surface_owner',depthBoth.owner,[skyBoth.height,skyBoth.width]);
+ array('outer_grid_segments_au',outerGrid.segments,[outerGrid.segments.length/6,2,3]);array('outer_grid_near_mask',outerGrid.near,[outerGrid.near.length]);array('inner_grid_segments_au',innerGrid.segments,[innerGrid.segments.length/6,2,3]);
+ array('outer_grid_path_offsets',outerGrid.pathOffsets,[outerGrid.pathOffsets.length]);array('inner_grid_path_offsets',innerGrid.pathOffsets,[innerGrid.pathOffsets.length]);
+ array('shadow_boundary_segments_au',new Float64Array(shadowSegments),[shadowSegments.length/6,2,3]);
+ array('shadow_boundary_near_mask',new Uint8Array(shadowBoundaryNear),[shadowBoundaryNear.length]);
+ array('horizon_segments_au',new Float64Array(horizonSegments),[horizonSegments.length/6,2,3]);
+ const boundarySegments=new Float64Array(shadowSegments),boundaryRegions=new Uint8Array(shadowBoundaryNear);
+ for(const [mode,sky,depth] of [['near',skyNear,depthNear],['both',skyBoth,depthBoth]]){
+   for(const [name,segments,mask,selected] of [
+     ['outer_grid_near',outerGrid.segments,outerGrid.near,true],
+     ['outer_grid_far',outerGrid.segments,outerGrid.near,false],
+     ['inner_grid',innerGrid.segments,null,true],
+     ['shadow_boundary_near',boundarySegments,boundaryRegions,true],
+     ['shadow_boundary_far',boundarySegments,boundaryRegions,false]]){
+       const visible=visibleSkySegments(segments,mask,selected,depth,sky.width,sky.height,sky.auPerPixel);
+       array('sky_'+mode+'_'+name+'_visible_au',visible,[visible.length/6,2,3]);
+   }
+ }
+ const metaBytes=new TextEncoder().encode(JSON.stringify(metadata));array('metadata_json_utf8',metaBytes,[metaBytes.length]);
+ return numpyArchive(entries);
+}
+function skySurfaceImage(region){
+ if(!gl||!program)throw Error('The 3D view is not available.');
+ const transparencySlider=$('farTransparency'),previousTransparency=transparencySlider.value,ids=['gridOn','edge','horizon'];
+ const previous=ids.map(id=>$(id).checked),saved=[yaw,pitch,zoom,surfaceOnlyCapture,surfaceCaptureRegion];
+ const canvasSize=[canvas.style.width,canvas.style.height];
+ try{
+   // Fixed square sky image, independent of the current on-screen panel shape.
+   canvas.style.width='800px';canvas.style.height='800px';
+   if(region==='near')transparencySlider.value='1';
+   if(region==='opaque')transparencySlider.value='0';
+   if(region==='far-mask'){transparencySlider.value='0';surfaceCaptureRegion='far'}
+   ids.forEach(id=>$(id).checked=false);surfaceOnlyCapture=true;yaw=0;pitch=0;zoom=1;draw(2);
+   if($('err').textContent)throw Error($('err').textContent);
+   const sourceWidth=canvas.width,sourceHeight=canvas.height;
+   const width=sourceWidth/2,height=sourceHeight/2,raw=new Uint8Array(sourceWidth*sourceHeight*4);
+   gl.readPixels(0,0,sourceWidth,sourceHeight,gl.RGBA,gl.UNSIGNED_BYTE,raw);
+   if(gl.getError()!==gl.NO_ERROR)throw Error('Could not read the sky view from WebGL.');
+   const rgba=new Uint8Array(width*height*4);
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+     const top=((sourceHeight-1-2*y)*sourceWidth+2*x)*4;
+     const bottom=top-sourceWidth*4,dst=(y*width+x)*4;
+     for(let channel=0;channel<4;channel++)
+       rgba[dst+channel]=Math.round((raw[top+channel]+raw[top+4+channel]+raw[bottom+channel]+raw[bottom+4+channel])/4);
+   }
+   const mask=new Uint8Array(width*height),coverage=new Uint8Array(width*height);
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+     const i=y*width+x,top=((sourceHeight-1-2*y)*sourceWidth+2*x)*4,bottom=top-sourceWidth*4;
+     // Subpixel occupancy is independent of the far surface's translucent alpha.
+     const hits=+(raw[top+3]>0)+ +(raw[top+7]>0)+ +(raw[bottom+3]>0)+ +(raw[bottom+7]>0);
+     coverage[i]=Math.round(255*hits/4);mask[i]=hits>0?1:0;
+     // NPZ keeps its white-background raster; the live WebGL canvas retains alpha.
+     const white=255-rgba[4*i+3];
+     for(let c=0;c<3;c++)rgba[4*i+c]=Math.min(255,rgba[4*i+c]+white);
+     rgba[4*i+3]=255;
+   }
+   // Use the exact display scale used by draw(); geometry no longer auto-fits on parameter changes.
+   const pixelsPerAu=fixedBaseUnit*Math.min(canvas.clientWidth,canvas.clientHeight)/fixedBaseSize*width/canvas.clientWidth;
+   return {rgba,mask,coverage,width,height,auPerPixel:1/pixelsPerAu};
+ }finally{transparencySlider.value=previousTransparency;ids.forEach((id,i)=>$(id).checked=previous[i]);[yaw,pitch,zoom,surfaceOnlyCapture,surfaceCaptureRegion]=saved;[canvas.style.width,canvas.style.height]=canvasSize;draw()}
+}
+$('saveNpz').onclick=()=>{
+ const button=$('saveNpz');button.disabled=true;
+ try{const url=URL.createObjectURL(makeGeometryArchive());const a=document.createElement('a');a.href=url;a.download='disk-shadow-geometry.npz';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+ catch(error){$('err').textContent=error.message}
+ finally{button.disabled=false}
+};
+
+$('savePdf').onclick=async()=>{
+ const button=$('savePdf');button.disabled=true;
+ try{
+   drawProfile();draw();
+   if(!gl||!program||$('err').textContent)throw Error('Check the model and 3D view before saving.');
+   const plotOnly=$('pdfScope').value==='plot';
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   const pw=plotOnly?w*.75:595,ph=plotOnly?h*.75:842;
+   const page=document.createElement('canvas');page.width=plotOnly?canvas.width:1190;page.height=plotOnly?canvas.height:1684;
+   const ctx=page.getContext('2d');ctx.scale(page.width/pw,page.height/ph);ctx.fillStyle='white';ctx.fillRect(0,0,pw,ph);
+   function label(text,x,y,font){ctx.fillStyle='#303030';ctx.font=font;ctx.fillText(text,x,y)}
+   if(!plotOnly){
+     label('Disk Shadow Viewer',30,32,'bold 23px sans-serif');
+     label('Shadows cast by a misaligned inner disk',30,47,'11px sans-serif');
+     label($('orientation').textContent+'  /  far-side transparency '+(+$('farTransparency').value).toFixed(2),30,60,'12px sans-serif');
+   }
+   const k=plotOnly?.75:Math.min(535/w,340/h),x=plotOnly?0:(595-w*k)/2,y=plotOnly?0:72;
+   ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.drawImage(canvas,0,0,w,h);
+   const base=canvas.getBoundingClientRect();
+   const local=el=>{const r=el.getBoundingClientRect();return [r.left-base.left,r.top-base.top,r.width,r.height]};
+   const compass=local($('compass')),scale=local($('scale')),scaleText=$('scale').textContent;
+   const profile=$('profile').cloneNode(true);
+   const rows=Object.entries(groups).map(([title,items])=>[title,items.filter(([key])=>!derivedAngle(key)&&(title!=='Outer disk'||(p.outerMode?!['e','w'].includes(key):!['coN','coE'].includes(key)))).map(([key,name])=>name+' = '+p[key])]);
+   const active=['edge','horizon','outerBasis','innerBasis'].filter(id=>$(id).checked).map(id=>({edge:['Shadow boundary','#ff211f'],horizon:['Horizon','#165acf'],outerBasis:['Outer basis','#166958'],innerBasis:['Inner basis','#7c4293']})[id]);
+   const compassCopy=$('compass').cloneNode(true);
+   await paintSvg(ctx,$('basisOverlay'),0,0,w,h);
+   await paintSvg(ctx,compassCopy,...compass,'text{font:bold 13px sans-serif;fill:#303030}');
+   label(scaleText,scale[0],scale[1]+11,'12px sans-serif');ctx.fillRect(scale[0],scale[1]+scale[3]-2,scale[2],2);ctx.restore();
+   if(!plotOnly){
+   let lx=30;for(const [name,color] of active){ctx.fillStyle=color;ctx.fillRect(lx,425,13,2);label(name,lx+17,429,'10px sans-serif');lx+=ctx.measureText(name).width+31}
+   label('Outer disk height profile',30,462,'bold 15px sans-serif');
+   await paintSvg(ctx,profile,30,470,535,184,'text{font:13px sans-serif}');
+   label('Disk parameters',30,683,'bold 15px sans-serif');
+   let px=30;for(const [title,items] of rows){label(title,px,706,'bold 11px sans-serif');items.forEach((v,i)=>label(v,px,724+14*i,'10px sans-serif'));px+=title==='Eccentric orbit'?143:157}
+   }
+   const blob=await new Promise(resolve=>page.toBlob(resolve,'image/jpeg',.97));if(!blob)throw Error('The figure could not be encoded.');
+   const url=URL.createObjectURL(figurePdf(new Uint8Array(await blob.arrayBuffer()),page.width,page.height,pw,ph));
+   const link=document.createElement('a');link.href=url;link.download=plotOnly?'disk-shadow-3d.pdf':'disk-shadow.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){$('err').textContent='PDF export: '+e.message}finally{button.disabled=false}
+};
+const tracks=new Map(),movieParams=Object.values(groups).flat();
+const isMoviePA=k=>k==='pi'||k==='po';
+function unavailableMovieParameter(key){return p.outerMode?['e','w'].includes(key):['coN','coE'].includes(key)}
+function refreshTracks(){
+ for(const [key,row] of tracks){
+   if(unavailableMovieParameter(key)){
+     const replacement=movieParams.find(([id])=>!unavailableMovieParameter(id)&&!derivedAngle(id)&&!tracks.has(id));
+     if(replacement){tracks.delete(key);key=replacement[0];tracks.set(key,row);row.querySelector('select').value=key;row.querySelector('select').onchange()}
+   }
+   for(const option of row.querySelector('select').options)option.disabled=derivedAngle(option.value)||unavailableMovieParameter(option.value)||(option.value!==key&&tracks.has(option.value));
+ }
+ const rows=Array.from($('ranges').children);
+ for(const [index,row] of rows.entries()){
+   row.querySelector('.loop-level').textContent=String(index+1);
+   row.querySelector('.move-up').disabled=!row.previousElementSibling;
+   row.querySelector('.move-down').disabled=!row.nextElementSibling;
+ }
+ $('addRange').disabled=!movieParams.some(([key])=>!tracks.has(key)&&!derivedAngle(key)&&!unavailableMovieParameter(key));
+}
+function addRange(key){
+ const row=document.createElement('div');row.className='settings-row';
+ row.innerHTML='<strong class="loop-level"></strong><label>Parameter<select></select></label><label>From<input type="number" required step="any"></label><label>To<input type="number" required step="any"></label><label><span class="increment-label">Increment</span><input type="number" required min="0" step="any"></label><button type="button" class="move-up" aria-label="Move range up" title="Move range up">↑</button><button type="button" class="move-down" aria-label="Move range down" title="Move range down">↓</button><button type="button" class="remove-range">Remove</button>';
+ const select=row.querySelector('select'),[from,to,increment]=row.querySelectorAll('input');
+ for(const [group,items] of Object.entries(groups)){
+   const section=document.createElement('optgroup');section.label=group;
+   for(const [id,label] of items)section.append(new Option(label,id));
+   select.append(section);
+ }
+ function configure(){
+   const [,label,min,max,step]=movieParams.find(item=>item[0]===key);
+   const unit=label.includes('(°)')?'deg':label.includes('(au)')?'au':'dimensionless';
+   row.querySelector('.increment-label').textContent='Increment ('+unit+')';
+   increment.value=unit==='deg'?5:unit==='au'?1:step;
+   for(const input of [from,to]){
+     if(isMoviePA(key)){input.removeAttribute('min');input.removeAttribute('max')}
+     else{input.min=min;input.max=max}
+   }
+   const slider=fields[key][1];
+   from.value=(key==='ii'||key==='io')?0:slider.min;
+   to.value=slider.max;
+ }
+ select.value=key;configure();tracks.set(key,row);
+ select.onchange=()=>{tracks.delete(key);key=select.value;tracks.set(key,row);configure();refreshTracks()};
+ row.querySelector('.move-up').onclick=()=>{
+   if(row.previousElementSibling)row.previousElementSibling.before(row);
+   refreshTracks();
+ };
+ row.querySelector('.move-down').onclick=()=>{
+   if(row.nextElementSibling)row.nextElementSibling.after(row);
+   refreshTracks();
+ };
+ row.querySelector('.remove-range').onclick=()=>{tracks.delete(key);row.remove();refreshTracks()};
+ $('ranges').append(row);refreshTracks();
+}
+$('addRange').onclick=()=>addRange(movieParams.find(([key])=>!tracks.has(key)&&!derivedAngle(key)&&!unavailableMovieParameter(key))[0]);
+addRange('delta');
+$('orientationMode').onchange=selectOrientationMode;selectOrientationMode();syncOuterMode();requestAnimationFrame(()=>fitSurfaceEquation('inner'));
+function sampleCount(from,to,increment){
+ if(from===to)return 1;
+ const q=Math.abs(to-from)/increment,nearest=Math.round(q);
+ const intervals=nearest>0&&Math.abs(q-nearest)<=4*Number.EPSILON*Math.max(1,q)?nearest:Math.ceil(q);
+ return Math.max(1,intervals)+1;
+}
+function movieState(original,ranges,index){
+ const state={...original};
+ for(let i=ranges.length-1;i>=0;i--){
+   const {key,from,to,increment,steps}=ranges[i],digit=index%steps;
+   index=Math.floor(index/steps);
+   const v=digit===steps-1?to:from+Math.sign(to-from)*digit*increment;
+   state[key]=isMoviePA(key)?((v%360)+360)%360:v;
+ }
+ return state;
+}
+const canRecord=typeof MediaRecorder!=='undefined'&&typeof canvas.captureStream==='function';
+$('movieSave').disabled=!canRecord;
+if(!canRecord)$('movieStatus').textContent='This browser supports preview only.';
+let movieRunning=false,stopMovie=false;
+$('movieStop').onclick=()=>{stopMovie=true};
+function drawMovieLabels(ctx,ranges,w,h){
+ const size=Math.min(16,(h-24)/(ranges.length*1.45)),pitch=size*1.45;
+ const setFont=(italic,px)=>{ctx.font=(italic?'italic ':'')+px+'px "STIX Two Text","Times New Roman",serif'};
+ ctx.save();ctx.textBaseline='alphabetic';
+ ranges.forEach(({key},i)=>{
+   // Share the operator names, subscripts and italic conventions with the control labels.
+   const math=fields[key][0].parentElement.querySelector('label math');
+   const base=math.querySelector('mi'),subscript=math.querySelector('msub')?.lastElementChild;
+   const unit=fields[key][1].getAttribute('aria-label');
+   const value=Number(p[key].toFixed(3)).toString().replace('-','−');
+   const suffix=' = '+value+(unit.includes('(°)')?'°':unit.includes('(au)')?' au':'');
+   const runs=[[base.textContent,base.getAttribute('mathvariant')!=='normal',size,0]];
+   if(subscript)runs.push([subscript.textContent,subscript.getAttribute('mathvariant')==='italic',size*.72,size*.24]);
+   runs.push([suffix,false,size,0]);
+   let width=0;
+   for(const [text,italic,px] of runs){setFont(italic,px);width+=ctx.measureText(text).width}
+   let x=w-width-14;const y=9+size+i*pitch;
+   ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(x-6,y-size-2,width+12,pitch);
+   ctx.fillStyle='#222';
+   for(const [text,italic,px,dy] of runs){setFont(italic,px);ctx.fillText(text,x,y+dy);x+=ctx.measureText(text).width}
+ });
+ ctx.restore();
+}
+async function runMovie(save){
+ if(movieRunning)return;
+ const duration=$('movieDuration');
+ const status=$('movieStatus'),original={...p},ranges=[];
+ const centerMode=p.outerMode?$('movieCenter').value:'inner';
+ if(!tracks.size){status.textContent='Add a parameter range first.';return}
+ if([...tracks.keys()].some(unavailableMovieParameter)){status.textContent='Choose a parameter supported by the selected outer-disk geometry.';return}
+ for(const row of $('ranges').children){
+   const key=row.querySelector('select').value,[from,to,increment]=row.querySelectorAll('input');
+   if(![from,to,increment].every(input=>input.reportValidity()))return;
+   const delta=increment.valueAsNumber;
+   if(!(delta>0)){status.textContent='Increment must be greater than zero.';increment.focus();return}
+   ranges.push({key,from:from.valueAsNumber,to:to.valueAsNumber,increment:delta,steps:sampleCount(from.valueAsNumber,to.valueAsNumber,delta)});
+ }
+ if(!duration.reportValidity())return;
+ const ms=duration.valueAsNumber*1000,total=ranges.reduce((n,r)=>n*r.steps,1);
+ if(!Number.isSafeInteger(total)){status.textContent='Increase the increment or narrow the ranges.';return}
+ const lo={...original},hi={...original};
+ for(const {key,from,to} of ranges){lo[key]=Math.min(from,to);hi[key]=Math.max(from,to)}
+ if(hi.Re>=Math.min(lo.Rc,lo.Ro)||hi.Ri>lo.Ro){
+   status.textContent='Every combination must satisfy Re < Rc, Re < Rout and Ri ≤ Rout.';return;
+ }
+ if(!gl||!program){status.textContent='The 3D view must be available.';return}
+ movieCenterMode=centerMode;
+ if(fixedBaseUnit===null)draw();
+ {
+   movieFixedUnit=fixedBaseUnit*Math.min(canvas.clientWidth,canvas.clientHeight)/fixedBaseSize*zoom;
+ }
+ const locked=[...document.querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el!==$('movieStop'));
+ movieRunning=true;stopMovie=false;locked.forEach(el=>el.disabled=true);$('movieStop').disabled=false;
+ let stream,recorder,finished,recError;
+ const chunks=[];
+ try{
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   const output=document.createElement('canvas'),frame=document.createElement('canvas');
+   const scale=Math.min(2560/Math.max(w,h),4);
+   for(const c of [output,frame]){c.width=Math.max(2,2*Math.round(w*scale/2));c.height=Math.max(2,2*Math.round(h*scale/2))}
+   const ctx=frame.getContext('2d'),out=output.getContext('2d');ctx.scale(frame.width/w,frame.height/h);
+   if(save){
+     stream=output.captureStream(30);
+     const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+     recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:Math.max(8000000,Math.round(output.width*output.height*6))});
+     finished=new Promise(resolve=>{recorder.onstop=resolve});
+     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     recorder.onerror=e=>{recError=e.error||Error('Recording failed.');stopMovie=true};
+   }
+   for(let index=0;index<total&&!stopMovie;index++){
+     const frameStart=performance.now();
+     Object.assign(p,movieState(original,ranges,index));syncOrientation();
+     for(const {key} of ranges)for(const el of fields[key])el.value=Number(p[key].toFixed(3));
+     drawProfile();draw(save?scale:undefined);
+     const captions=ranges.map(({key})=>symbols[key][0]+' = '+Number(p[key].toFixed(3)));
+     status.textContent=(index+1)+' / '+total+' · '+captions.join(' · ');
+     if(save){
+       ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(canvas,0,0,w,h);
+       const base=canvas.getBoundingClientRect();
+       const box=el=>{const r=el.getBoundingClientRect();return [(r.left-base.left)*w/base.width,(r.top-base.top)*h/base.height,r.width*w/base.width,r.height*h/base.height]};
+       if($('basisOverlay').childElementCount)await paintSvg(ctx,$('basisOverlay'),0,0,w,h);
+       await paintSvg(ctx,$('compass'),...box($('compass')),'text{font:bold 13px sans-serif;fill:#303030}');
+       const [x,y,sw,sh]=box($('scale'));
+       ctx.fillStyle='#303030';ctx.font='12px sans-serif';ctx.fillText($('scale').textContent,x,y+11);ctx.fillRect(x,y+sh-2,sw,2);
+       drawMovieLabels(ctx,ranges,w,h);
+       out.clearRect(0,0,output.width,output.height);out.drawImage(frame,0,0);
+       if(index===0){recorder.start();out.clearRect(0,0,output.width,output.height);out.drawImage(frame,0,0)}
+     }
+     const end=performance.now()+Math.max(1000/30,ms/total-(performance.now()-frameStart));
+     while(!stopMovie&&performance.now()<end)await new Promise(resolve=>setTimeout(resolve,Math.min(60,end-performance.now())));
+
+   }
+   if(recError)throw recError;
+   if(save&&!stopMovie){
+     await new Promise(resolve=>setTimeout(resolve,70));recorder.stop();await finished;
+     if(!chunks.length)throw Error('No video frames were recorded.');
+     const type=recorder.mimeType||chunks[0].type,url=URL.createObjectURL(new Blob(chunks,{type}));
+     const a=document.createElement('a');a.href=url;a.download='disk-shadow-'+centerMode+'-'+ranges.map(r=>r.key).join('-')+'.'+(type.includes('mp4')?'mp4':'webm');
+     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   }
+   status.textContent=stopMovie?'Cancelled.':save?'Movie saved.':'Preview complete.';
+ }catch(e){status.textContent='Movie: '+e.message}
+ finally{
+   movieCenterMode=null;movieFixedUnit=null;
+   if(recorder&&recorder.state!=='inactive')recorder.stop();
+   if(stream)stream.getTracks().forEach(track=>track.stop());
+   Object.assign(p,original);syncRadiusLimits();for(const [key,pair] of Object.entries(fields))for(const el of pair)el.value=p[key];
+   locked.forEach(el=>el.disabled=false);$('movieStop').disabled=true;movieRunning=false;schedule();
+ }
+}
+$('moviePreview').onclick=()=>runMovie(false);$('movieSave').onclick=()=>runMovie(true);
+</script></html>
