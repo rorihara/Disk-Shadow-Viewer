@@ -76,7 +76,9 @@ The position of a point on the outer scattering surface is
 +H(A)\,\mathbf{n}_{\mathrm{o}}+\mathbf{c}_{\mathrm{o}}.
 ```
 
-In eccentric mode $`\mathbf{c}_{\mathrm{o}}=\mathbf{0}`$; in circular offset mode $`R_{\mathrm{o}}=A`$. **Outer disk height profile** shows the upper branch of $`H(A)`$. Changing $`e`$ in eccentric mode leaves that profile unchanged but changes $`R_{\mathrm{o}}`$ around each ring. A fixed height can therefore subtend different angles at the star and alter the projected shadows.
+The two modes differ in how the outer-disk rings are placed relative to the star. In **Eccentric rings · star at focus** mode, the star lies at a focus of each elliptical ring and $\mathbf{c}_{\mathrm{o}}=\mathbf{0}$. In **Circular rings · shifted center** mode, the rings are circular, $R_{\mathrm{o}}=A$, and their common center $\mathbf{c}_{\mathrm{o}}$ can be offset from the star.
+
+Both modes use the same height profile $H(A)$, whose upper branch is shown in **Outer disk height profile**. In eccentric mode, changing $e$ leaves $H(A)$ unchanged but changes the distance $R_{\mathrm{o}}$ around each ring. This changes the angle at which the outer surface is seen from the star and can change the projected shadows.
 
 ### Inner disk and shadow boundaries
 
