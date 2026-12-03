@@ -83,7 +83,7 @@ H(A)=\pm H_{\mathrm{c}}
 | $`R_{\mathrm{c}},H_{\mathrm{c}}`$ | Reference point of the height profile, where $`\lvert H(R_{\mathrm{c}})\rvert=H_{\mathrm{c}}`$. |
 | $`\alpha,\beta`$ | Shape exponents. Near the inner rim, $`\lvert H\rvert\propto(A-R_{\mathrm{e}})^{\beta/\alpha}`$; far from it, the profile approaches $`\lvert H\rvert\propto A^\beta`$. |
 
-**Outer disk height profile** shows the upper branch of $`H(A)`$. In eccentric mode, changing $`e`$ changes $`R_{\mathrm{o}}`$ around a ring without changing $`H(A)`$.
+**Outer disk height profile** shows the upper branch of $`H(A)`$. 
 
 ### Inner disk and shadow boundaries
 
