@@ -11,7 +11,7 @@ Rotate the view to inspect the geometry, export a PDF figure, or save the model 
 ## Quick start
 Download [disk-shadow-viewer-v0_3_0.html](https://github.com/user-attachments/files/35793871/disk-shadow-viewer-v0_3_0.html) and open it in a WebGL-enabled browser. The viewer runs locally from this single file: no installation, build step, or server is required.
 
-Drag the 3D view to rotate it, scroll to zoom, and select **Reset to sky view** to return to the observer's view. **Display settings** control the radial and azimuthal grid, the red shadow boundaries, the blue horizon, basis vectors, and surface brightness. **Far-side transparency** changes the appearance of the disk beyond the local horizon; it is a display setting, not an optical-depth parameter. The **Outer disk height profile** plots the upper surface height against semimajor axis.
+Drag the 3D view to rotate it, scroll to zoom, and select **Reset to sky view** to return to the observer's view. The display scale and scale bar stay fixed when you adjust disk parameters; zooming changes the scale. **Display settings** control the radial and azimuthal grid, the red shadow boundaries, the blue horizon, basis vectors, and surface brightness. **Far-side transparency** changes the appearance of the disk beyond the local horizon; it is a display setting, not an optical-depth parameter. The **Outer disk height profile** plots the upper surface height against the ring label $`A`$.
 
 The inner disk orientation can be specified either by its inclination and position angle (**Sky orientation**) or by its misalignment and rotation-axis angles relative to the outer disk (**Relative to outer disk**). **Reset to defaults** restores the initial parameter values.
 
@@ -114,7 +114,7 @@ Let $`\mathbf{N}`$ be the **local normal** to the outer scattering surface and $
 
 The local normal varies across the curved surface, whereas $`\mathbf{n}_{\mathrm{o}}`$ is the fixed normal of the outer disk midplane. Changing the outer disk orientation or height profile can move the horizon. Changing only the inner disk orientation moves the shadow boundaries while the horizon stays fixed. Rotating the interactive view displays the same model curves from another angle.
 
-The star is a point source and the shadows are geometric. The model does not calculate penumbrae or predict scattered-light intensity from a scattering phase function or optical-depth model.
+The model treats the star as a point source when calculating geometric shadows, although the 3D view draws it as a small sphere for visibility. It does not calculate penumbrae or predict scattered-light intensity from a scattering phase function or optical-depth model.
 
 ## Exporting results
 
@@ -126,7 +126,9 @@ Choose **3D plot only** to save the current view, or **Full report** for an A4 p
 
 Add a range for each parameter and enter **From**, **To**, and a positive **Increment** in degrees, au, or dimensionless units as appropriate. Both endpoints are included. The rows form nested loops: the bottom row changes fastest, and the arrow buttons change the loop order.
 
-The default **Target duration** is **1 second**. Large sweeps can take longer to show every combination. Use **Preview** to inspect the sequence and **Save movie** to record it. Video export needs browser support for canvas capture and MediaRecorder; the output is WebM or MP4 according to the available encoder. The viewer restores the original parameters after playback or cancellation.
+The default **Target duration** is **1 second**. Large sweeps can take longer to show every combination. The movie keeps the current viewing direction, display scale, and scale bar fixed. In **Circular rings · shifted center** mode, **Animation center** lets you keep either the inner disk and star or the outer disk center at the center of the view. In eccentric-ring mode, these centers coincide, so the option is unavailable.
+
+Use **Preview** to inspect the sequence and **Save movie** to record it. Video export needs browser support for canvas capture and MediaRecorder; the output is WebM or MP4 according to the available encoder. The viewer restores the original parameters after playback or cancellation.
 
 ### NumPy
 
