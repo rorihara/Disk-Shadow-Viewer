@@ -44,41 +44,46 @@ At $`\gamma=0^\circ`$, the rotation axis is $`\mathbf{l}_{\mathrm{o}}`$, and inc
 
 ### Outer disk scattering surface
 
-The viewer provides two outer-disk ring geometries. In **Eccentric rings · star at focus** mode, the elliptical rings share a focus at the star. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Semimajor axis $`A`$ selects a ring. Its in-plane distance from the star at azimuth $`\phi_{\mathrm{o}}`$ is $`R_{\mathrm{o}}`$:
+A point on the outer disk's upper or lower scattering surface has position
 
 ```math
-R_{\mathrm{o}}(A,\phi_{\mathrm{o}})=\frac{A(1-e^2)}{1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})}.
+\mathbf{S}_{\mathrm{o}}=
+R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
+\bigl(\cos\phi_{\mathrm{o}}\,\mathbf{l}_{\mathrm{o}}
++\sin\phi_{\mathrm{o}}\,\mathbf{m}_{\mathrm{o}}\bigr)
++H(A)\,\mathbf{n}_{\mathrm{o}}+\mathbf{c}_{\mathrm{o}}.
 ```
 
-Here $`R_{\mathrm{o}}(A,\phi_{\mathrm{o}})`$ is a point's in-plane distance from the star, while $`R_{\mathrm{out}}`$ labels the outermost ring. The distance is $`A(1-e)`$ at periapsis and $`A(1+e)`$ at apoapsis. When $`e=0`$, the rings are circular and $`\varpi_{\mathrm{o}}`$ has no effect. Both $`\varpi_{\mathrm{o}}`$ and $`\gamma`$ use the outer disk's line of nodes as their zero direction.
+Here $`A`$ labels a ring, $`\phi_{\mathrm{o}}`$ is its azimuth, and $`\mathbf{c}_{\mathrm{o}}`$ is the offset of the ring center from the star. The viewer offers two ring geometries:
 
-In **Circular rings · shifted center** mode, each ring has $`R_{\mathrm{o}}=A`$ measured from a common geometric center $`\mathbf{c}_{\mathrm{o}}`$. The star remains at the origin. The center's north and east coordinates are adjustable; the line-of-sight coordinate is fixed by $`\mathbf{c}_{\mathrm{o}}\cdot\mathbf{n}_{\mathrm{o}}=0`$, keeping the star in the outer disk midplane. This centered-circle-plus-offset construction is the outer-disk geometry used by **Orihara & Momose (2025)**. The eccentric rings above are an extension in this viewer.
+- **Eccentric rings · star at focus:** The star lies at a focus of each elliptical ring, and $`\mathbf{c}_{\mathrm{o}}=\mathbf{0}`$. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Its in-plane distance from the star is
 
-The upper and lower scattering-surface heights depend on the **semimajor axis** of each ring:
+  ```math
+  R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
+  =\frac{A(1-e^2)}
+  {1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})},
+  ```
+
+  where $`A`$ is the semimajor axis. The periapsis angle is measured from $`\mathbf{l}_{\mathrm{o}}`$.
+
+- **Circular rings · shifted center:** Each ring has radius $`R_{\mathrm{o}}=A`$ about a common center $`\mathbf{c}_{\mathrm{o}}`$, while the star remains at the origin. The center's north and east offsets are adjustable in au. Its line-of-sight coordinate is set by $`\mathbf{c}_{\mathrm{o}}\cdot\mathbf{n}_{\mathrm{o}}=0`$, so the star lies in the outer disk midplane. This is the ring geometry used by Orihara & Momose (2025).
+
+Both modes use the same upper and lower height profile:
 
 ```math
-H(A)=\pm H_{\mathrm{c}}\left(\frac{A^\alpha-R_{\mathrm{e}}^\alpha}{R_{\mathrm{c}}^\alpha-R_{\mathrm{e}}^\alpha}\right)^{\beta/\alpha},
+H(A)=\pm H_{\mathrm{c}}
+\left(\frac{A^\alpha-R_{\mathrm{e}}^\alpha}
+{R_{\mathrm{c}}^\alpha-R_{\mathrm{e}}^\alpha}\right)^{\beta/\alpha},
 \qquad R_{\mathrm{e}}\le A\le R_{\mathrm{out}}.
 ```
 
 | Parameters | Meaning |
 | --- | --- |
-| $`R_{\mathrm{e}},R_{\mathrm{out}}`$ | Inner and outer ring labels: semimajor axes in eccentric mode, radii in circular mode. The two surfaces meet at $`H=0`$ along the inner rim. |
-| $`R_{\mathrm{c}},H_{\mathrm{c}}`$ | Reference point of the height profile, with $`\lvert H(R_{\mathrm{c}})\rvert=H_{\mathrm{c}}`$. |
-| $`\alpha,\beta`$ | Shape exponents. Near the inner rim, $`\lvert H\rvert\propto(A-R_{\mathrm{e}})^{\beta/\alpha}`$. For $`A\gg R_{\mathrm{e}}`$, the profile approaches $`\lvert H\rvert\propto A^\beta`$. |
+| $`R_{\mathrm{e}},R_{\mathrm{out}}`$ | Inner and outer ring labels: semimajor axes in eccentric mode and radii in circular mode. The two surfaces meet at $`H=0`$ along the inner rim. |
+| $`R_{\mathrm{c}},H_{\mathrm{c}}`$ | Reference point of the height profile, where $`\lvert H(R_{\mathrm{c}})\rvert=H_{\mathrm{c}}`$. |
+| $`\alpha,\beta`$ | Shape exponents. Near the inner rim, $`\lvert H\rvert\propto(A-R_{\mathrm{e}})^{\beta/\alpha}`$; far from it, the profile approaches $`\lvert H\rvert\propto A^\beta`$. |
 
-The position of a point on the outer scattering surface is
-
-```math
-\mathbf{S}_{\mathrm{o}}=R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
-\bigl(\cos\phi_{\mathrm{o}}\,\mathbf{l}_{\mathrm{o}}+
-\sin\phi_{\mathrm{o}}\,\mathbf{m}_{\mathrm{o}}\bigr)
-+H(A)\,\mathbf{n}_{\mathrm{o}}+\mathbf{c}_{\mathrm{o}}.
-```
-
-The two modes differ in how the outer-disk rings are placed relative to the star. In **Eccentric rings · star at focus** mode, the star lies at a focus of each elliptical ring and $`\mathbf{c}_{\mathrm{o}}=\mathbf{0}`$. In **Circular rings · shifted center** mode, the rings are circular, $`R_{\mathrm{o}}=A`$, and their common center $`\mathbf{c}_{\mathrm{o}}`$ can be offset from the star.
-
-Both modes use the same height profile $`H(A)`$, whose upper branch is shown in **Outer disk height profile**. In eccentric mode, changing $e$ leaves $`H(A)`$ unchanged but changes the distance $`R_{\mathrm{o}}`$ around each ring. This changes the angle at which the outer surface is seen from the star and can change the projected shadows.
+**Outer disk height profile** shows the upper branch of $`H(A)`$. In eccentric mode, changing $`e`$ changes $`R_{\mathrm{o}}`$ around a ring without changing $`H(A)`$.
 
 ### Inner disk and shadow boundaries
 
