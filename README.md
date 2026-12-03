@@ -56,17 +56,17 @@ R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
 
 Here $`A`$ labels a ring, $`\phi_{\mathrm{o}}`$ is its azimuth, and $`\mathbf{c}_{\mathrm{o}}`$ is the offset of the ring center from the star. The viewer offers two ring geometries:
 
-- **Eccentric rings · star at focus:** The star lies at a focus of each elliptical ring, and $`\mathbf{c}_{\mathrm{o}}=\mathbf{0}`$. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Its in-plane distance from the star is
+**Eccentric rings · star at focus.** The star lies at a focus of each elliptical ring, and $`\mathbf{c}_{\mathrm{o}}=\mathbf{0}`$. Each ring has eccentricity $`e`$ and periapsis angle $`\varpi_{\mathrm{o}}`$. Its in-plane distance from the star is
 
-  ```math
-  R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
-  =\frac{A(1-e^2)}
-  {1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})},
-  ```
+```math
+R_{\mathrm{o}}(A,\phi_{\mathrm{o}})
+=\frac{A(1-e^2)}
+{1+e\cos(\phi_{\mathrm{o}}-\varpi_{\mathrm{o}})}.
+```
 
-  where $`A`$ is the semimajor axis. The periapsis angle is measured from $`\mathbf{l}_{\mathrm{o}}`$.
+Here $`A`$ is the semimajor axis, and the periapsis angle is measured from $`\mathbf{l}_{\mathrm{o}}`$.
 
-- **Circular rings · shifted center:** Each ring has radius $`R_{\mathrm{o}}=A`$ about a common center $`\mathbf{c}_{\mathrm{o}}`$, while the star remains at the origin. The center's north and east offsets are adjustable in au. Its line-of-sight coordinate is set by $`\mathbf{c}_{\mathrm{o}}\cdot\mathbf{n}_{\mathrm{o}}=0`$, so the star lies in the outer disk midplane. This is the ring geometry used by Orihara & Momose (2025).
+**Circular rings · shifted center.** Each ring has radius $`R_{\mathrm{o}}=A`$ about a common center $`\mathbf{c}_{\mathrm{o}}`$, while the star remains at the origin. The center's north and east offsets are adjustable in au. Its line-of-sight coordinate is set by $`\mathbf{c}_{\mathrm{o}}\cdot\mathbf{n}_{\mathrm{o}}=0`$, so the star lies in the outer disk midplane. This is the ring geometry used by Orihara & Momose (2025).
 
 Both modes use the same upper and lower height profile:
 
